@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KPSS Kartları">
+<meta name="theme-color" content="#0c0e16">
+<title>KPSS Bilgi Kartları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;0,900;1,600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0e16;
+  --bg2: #13161f;
+  --bg3: #1a1e2e;
+  --surface: #1e2235;
+  --surface2: #252a3f;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #eef0f8;
+  --text2: #8b90b0;
+  --text3: #555a78;
+  --accent: #e8a020;
+  --accent2: #f0b840;
+  --accent-dim: rgba(232,160,32,0.12);
+  --accent-glow: rgba(232,160,32,0.25);
+  --green: #22d07a;
+  --green-dim: rgba(34,208,122,0.15);
+  --red: #ff4757;
+  --red-dim: rgba(255,71,87,0.15);
+  --blue: #5b8af5;
+  --shadow: 0 8px 32px rgba(0,0,0,0.45);
+  --shadow-sm: 0 4px 16px rgba(0,0,0,0.3);
+  --bottom-bar-h: calc(68px + env(safe-area-inset-bottom));
+  --card-radius: 22px;
+}
+html { height:100%; overflow:hidden; overscroll-behavior:none; -webkit-overflow-scrolling:auto; }
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+body {
+  background:var(--bg); color:var(--text);
+  font-family:'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size:16px; height:100%;
+  -webkit-text-size-adjust:100%;
+  overscroll-behavior:none;
+  position:fixed; width:100%; top:0; left:0;
+  background-image: 
+    radial-gradient(ellipse at 20% 0%, rgba(92,101,232,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 100%, rgba(232,160,32,0.05) 0%, transparent 60%);
+}
+.app { display:flex; flex-direction:column; height:100vh; overflow:hidden; position:relative; }
+
+/* ── TOPBAR ── */
+.topbar {
+  background:rgba(12,14,22,0.85); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:12px 16px 10px; padding-top:calc(12px + env(safe-area-inset-top));
+  position:sticky; top:0; z-index:50;
+  display:flex; align-items:center; gap:12px; min-height:56px;
+}
+.topbar-back {
+  display:none; background:none; border:none;
+  color:var(--accent); cursor:pointer; padding:4px 10px 4px 0;
+  font-size:26px; line-height:1; flex-shrink:0;
+}
+.topbar-title { font-family:'Fraunces',serif; font-size:20px; font-weight:700; color:var(--text); flex:1; }
+.topbar-sub { font-size:11px; color:var(--text3); font-family:'JetBrains Mono',monospace; }
+.topbar-actions { display:flex; gap:8px; align-items:center; margin-left:auto; }
+.icon-btn {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:10px; padding:8px; cursor:pointer; font-size:18px; line-height:1;
+  transition:background 0.2s;
+}
+.icon-btn:active { background:var(--surface2); }
+
+/* ── MAIN ── */
+.main { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:calc(var(--bottom-bar-h) + 16px); overflow-x:hidden; overscroll-behavior:contain; }
+.content { padding:16px 14px; }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0; z-index:200;
+  background:rgba(12,14,22,0.92); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  display:flex; align-items:stretch;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.bnav-item {
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:3px; padding:10px 4px; cursor:pointer; transition:all .2s ease; border:none; background:none;
+  position:relative;
+}
+.bnav-icon { font-size:20px; transition:transform 0.2s; }
+.bnav-label { font-size:9px; font-weight:600; color:var(--text3); font-family:'JetBrains Mono',monospace; letter-spacing:0.5px; text-transform:uppercase; }
+.bnav-item.active .bnav-label { color:var(--accent); }
+.bnav-item.active .bnav-icon { transform:scale(1.15) translateY(-2px); }
+.bnav-badge {
+  position:absolute; top:8px; right:calc(50% - 16px);
+  background:var(--red); color:#fff; border-radius:8px;
+  font-size:9px; font-weight:700; padding:1px 5px;
+  font-family:'JetBrains Mono',monospace;
+  min-width:16px; text-align:center;
+}
+
+/* ── HOME / TOPIC GRID ── */
+.section-title {
+  font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text3);
+  text-transform:uppercase; letter-spacing:2px; margin-bottom:12px;
+}
+.topic-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.topic-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--card-radius); padding:18px 14px;
+  cursor:pointer; transition:all 0.15s ease;
+  position:relative; overflow:hidden;
+}
+.topic-card::before {
+  content:''; position:absolute; inset:0; border-radius:var(--card-radius);
+  background:linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 60%);
+  pointer-events:none;
+}
+.topic-card:active { transform:scale(0.97); background:var(--surface2); }
+.topic-icon { font-size:28px; margin-bottom:10px; }
+.topic-name { font-family:'Fraunces',serif; font-size:14px; font-weight:600; margin-bottom:5px; line-height:1.3; }
+.topic-count { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text3); }
+.topic-bar { height:3px; background:var(--border); border-radius:2px; margin-top:10px; overflow:hidden; }
+.topic-bar-fill { height:100%; background:var(--accent); border-radius:2px; transition:width 0.5s ease; }
+
+/* ── QUICK ACTIONS ── */
+.quick-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+.qa-btn {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:16px; padding:14px 16px;
+  display:flex; align-items:center; gap:12px;
+  cursor:pointer; transition:all 0.15s ease; text-align:left;
+}
+.qa-btn.accent { border-color:var(--accent); background:var(--accent-dim); }
+.qa-btn.red-btn { border-color:var(--red); background:var(--red-dim); }
+.qa-btn:active { transform:scale(0.97); }
+.qa-icon { font-size:26px; flex-shrink:0; }
+.qa-text { font-size:13px; font-weight:600; color:var(--text); line-height:1.3; }
+.qa-sub { font-size:10px; color:var(--text3); font-family:'JetBrains Mono',monospace; margin-top:2px; }
+
+/* ── FLIP CARD ── */
+.exam-container {
+  display:flex; flex-direction:column; align-items:center;
+  width:100%; padding:0 4px;
+}
+.flip-card-wrapper {
+  perspective:1200px; width:100%; max-width:420px;
+  height:clamp(300px, 55vh, 420px);
+  cursor:pointer; position:relative;
+  margin:0 auto;
+}
+.flip-card-inner {
+  position:relative; width:100%; height:100%;
+  transition:transform 0.55s cubic-bezier(0.23, 1, 0.32, 1);
+  transform-style:preserve-3d; will-change:transform;
+}
+.flip-card-wrapper.flipped .flip-card-inner { transform:rotateY(180deg); }
+.flip-face {
+  position:absolute; width:100%; height:100%;
+  backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  border-radius:var(--card-radius);
+  padding:24px 22px;
+  box-shadow:var(--shadow);
+  display:flex; flex-direction:column; justify-content:center; align-items:center;
+  text-align:center; overflow-y:auto; -webkit-overflow-scrolling:touch;
+}
+.flip-front {
+  background:linear-gradient(145deg, var(--surface2) 0%, var(--surface) 100%);
+  border:1px solid var(--border2);
+}
+.flip-back {
+  background:linear-gradient(145deg, #1a2535 0%, var(--surface) 100%);
+  border:1px solid rgba(34,208,122,0.2);
+  transform:rotateY(180deg);
+}
+.c-tag {
+  font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--accent);
+  text-transform:uppercase; letter-spacing:2px; margin-bottom:16px;
+  background:var(--accent-dim); padding:4px 10px; border-radius:20px;
+}
+.c-tag.back { color:var(--green); background:var(--green-dim); }
+.c-q {
+  font-family:'Fraunces',serif; font-size:clamp(17px, 4.5vw, 22px);
+  font-weight:700; color:var(--text); line-height:1.45; flex:1;
+  display:flex; align-items:center; justify-content:center;
+}
+.c-a {
+  font-size:clamp(14px, 3.5vw, 17px); color:var(--text2);
+  line-height:1.65; width:100%; flex:1;
+  display:flex; align-items:flex-start; justify-content:center;
+  flex-direction:column; text-align:left; padding:0 4px;
+}
+.c-a strong { color:var(--accent2); font-weight:700; }
+.c-hint {
+  font-size:11px; color:var(--text3); margin-top:16px;
+  font-family:'JetBrains Mono',monospace; letter-spacing:0.5px;
+}
+.c-tip {
+  margin-top:14px; font-size:13px; color:var(--accent);
+  background:var(--accent-dim); padding:8px 14px; border-radius:12px;
+  width:100%; text-align:left; border-left:3px solid var(--accent);
+  font-weight:600; line-height:1.4;
+}
+.c-side-indicator {
+  position:absolute; top:18px; right:18px;
+  font-size:10px; font-family:'JetBrains Mono',monospace;
+  color:var(--text3); letter-spacing:1px;
+}
+
+/* ── SWIPE OVERLAY ── */
+.swipe-overlay {
+  position:absolute; top:0; left:0; width:100%; height:100%;
+  border-radius:var(--card-radius);
+  display:flex; justify-content:center; align-items:center;
+  opacity:0; pointer-events:none; z-index:10;
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  transition:opacity 0.08s linear;
+}
+
+/* ── PROGRESS ── */
+.progress-wrap { padding:0 4px; margin-bottom:14px; }
+.progress-bar { width:100%; height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+.progress-fill { height:100%; background:linear-gradient(90deg, var(--accent), var(--accent2)); border-radius:3px; transition:width 0.35s ease; }
+.exam-status {
+  font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text3);
+  margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;
+}
+
+/* ── ANSWER BUTTONS ── */
+.answer-btns {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px;
+  width:100%; max-width:420px; margin:14px auto 0; padding:0 4px;
+}
+.ans-btn {
+  padding:14px; border:none; border-radius:16px; cursor:pointer;
+  font-size:14px; font-weight:700; display:flex; align-items:center;
+  justify-content:center; gap:8px; transition:all 0.15s ease;
+  font-family:'Plus Jakarta Sans',sans-serif;
+}
+.ans-btn.wrong { background:var(--red-dim); border:1px solid var(--red); color:var(--red); }
+.ans-btn.correct { background:var(--green-dim); border:1px solid var(--green); color:var(--green); }
+.ans-btn:active { transform:scale(0.96); opacity:0.9; }
+
+/* ── RANDOM FACE INDICATOR ── */
+.face-badge {
+  font-size:10px; font-family:'JetBrains Mono',monospace;
+  color:var(--text3); text-align:center; margin-bottom:10px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.face-dot { width:6px; height:6px; border-radius:50%; background:var(--accent); }
+
+/* ── FORM ── */
+.form-section { background:var(--surface); border-radius:var(--card-radius); padding:20px; border:1px solid var(--border); margin-bottom:14px; }
+.form-section h3 { font-family:'Fraunces',serif; font-size:18px; margin-bottom:4px; }
+.form-section p { font-size:12px; color:var(--text3); margin-bottom:20px; }
+.form-label { display:block; font-size:12px; font-weight:600; color:var(--text2); margin-bottom:8px; margin-top:16px; font-family:'JetBrains Mono',monospace; letter-spacing:0.5px; text-transform:uppercase; }
+.form-input {
+  width:100%; padding:13px 14px; border-radius:12px;
+  border:1px solid var(--border); background:var(--bg3);
+  font-size:15px; font-family:'Plus Jakarta Sans',sans-serif; color:var(--text);
+  -webkit-appearance:none; outline:none; transition:border-color 0.2s;
+}
+.form-input:focus { border-color:var(--accent); }
+textarea.form-input { resize:vertical; min-height:80px; }
+select.form-input { cursor:pointer; }
+.form-btn {
+  width:100%; padding:15px; border:none; border-radius:14px;
+  font-weight:700; font-size:15px; cursor:pointer; margin-top:20px;
+  font-family:'Plus Jakarta Sans',sans-serif; transition:all 0.2s;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.form-btn.primary { background:var(--accent); color:#0c0e16; }
+.form-btn.secondary { background:var(--surface2); color:var(--text); border:1px solid var(--border2); }
+.form-btn.danger { background:var(--red-dim); color:var(--red); border:1px solid var(--red); }
+.form-btn:active { transform:scale(0.98); }
+
+/* ── STATS ── */
+.stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:16px; }
+.stat-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:16px; padding:14px 12px; text-align:center;
+}
+.stat-number { font-family:'Fraunces',serif; font-size:26px; font-weight:900; color:var(--accent); line-height:1; }
+.stat-label { font-size:10px; color:var(--text3); margin-top:4px; font-family:'JetBrains Mono',monospace; text-transform:uppercase; letter-spacing:0.5px; }
+.topic-stat-item {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:16px; padding:16px; margin-bottom:8px;
+  display:flex; flex-direction:column; gap:10px;
+}
+.topic-stat-row { display:flex; justify-content:space-between; align-items:center; }
+.topic-stat-name { font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; }
+.topic-stat-rate {
+  font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600;
+  color:var(--green);
+}
+.topic-stat-rate.low { color:var(--red); }
+.topic-stat-rate.mid { color:var(--accent); }
+
+/* ── ERROR POOL ── */
+.error-pool-card {
+  background:var(--red-dim); border:1px solid rgba(255,71,87,0.3);
+  border-radius:16px; padding:16px; margin-bottom:14px;
+  display:flex; align-items:center; gap:14px;
+}
+.error-pool-info { flex:1; }
+.error-count { font-family:'Fraunces',serif; font-size:32px; font-weight:900; color:var(--red); line-height:1; }
+.error-label { font-size:12px; color:var(--text3); margin-top:4px; font-family:'JetBrains Mono',monospace; }
+.start-error-btn {
+  background:var(--red); color:#fff; border:none; border-radius:12px;
+  padding:12px 18px; font-weight:700; font-size:13px; cursor:pointer;
+  flex-shrink:0; font-family:'Plus Jakarta Sans',sans-serif;
+  transition:all 0.15s; white-space:nowrap;
+}
+.start-error-btn:active { transform:scale(0.97); }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.75);
+  z-index:300; display:flex; align-items:flex-end; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity 0.25s ease;
+}
+.modal-overlay.open { opacity:1; pointer-events:all; }
+.modal-sheet {
+  background:var(--bg2); border-radius:24px 24px 0 0;
+  padding:24px 20px 36px; width:100%; max-width:480px;
+  border:1px solid var(--border);
+  transform:translateY(30px); transition:transform 0.3s cubic-bezier(0.23,1,0.32,1);
+  padding-bottom:calc(36px + env(safe-area-inset-bottom));
+  max-height:85vh; overflow-y:auto; -webkit-overflow-scrolling:touch;
+}
+.modal-overlay.open .modal-sheet { transform:translateY(0); }
+.modal-handle { width:40px; height:4px; background:var(--border2); border-radius:2px; margin:0 auto 20px; }
+.modal-title { font-family:'Fraunces',serif; font-size:20px; font-weight:700; margin-bottom:6px; }
+.modal-sub { font-size:13px; color:var(--text3); margin-bottom:20px; }
+.modal-actions { display:flex; flex-direction:column; gap:10px; }
+
+/* ── RESULT SCREEN ── */
+.result-screen {
+  text-align:center; padding:30px 20px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height:60vh;
+}
+.result-emoji { font-size:64px; margin-bottom:16px; }
+.result-title { font-family:'Fraunces',serif; font-size:28px; font-weight:900; margin-bottom:10px; }
+.result-sub { font-size:14px; color:var(--text2); margin-bottom:24px; line-height:1.6; }
+.result-stats { display:flex; gap:16px; margin-bottom:28px; }
+.result-stat { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 18px; }
+.result-stat-n { font-family:'Fraunces',serif; font-size:28px; font-weight:900; }
+.result-stat-n.g { color:var(--green); }
+.result-stat-n.r { color:var(--red); }
+.result-stat-l { font-size:10px; color:var(--text3); font-family:'JetBrains Mono',monospace; text-transform:uppercase; }
+
+/* ── TOAST ── */
+.toast {
+  position:fixed; bottom:calc(var(--bottom-bar-h) + 12px); left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--surface2); border:1px solid var(--border2); border-radius:14px;
+  padding:12px 20px; font-size:13px; font-weight:600; z-index:400;
+  opacity:0; transition:all 0.3s ease; pointer-events:none; white-space:nowrap;
+  box-shadow:var(--shadow);
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+.toast.success { border-color:var(--green); color:var(--green); }
+.toast.error { border-color:var(--red); color:var(--red); }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width:0; }
+
+/* ── FILTER CHIPS ── */
+.filter-chips { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:14px; }
+.filter-chips::-webkit-scrollbar { display:none; }
+.chip {
+  flex-shrink:0; background:var(--surface); border:1px solid var(--border);
+  border-radius:20px; padding:6px 14px;
+  font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;
+  transition:all 0.15s; font-family:'JetBrains Mono',monospace;
+}
+.chip.active { background:var(--accent-dim); border-color:var(--accent); color:var(--accent); }
+.chip:active { transform:scale(0.96); }
+
+/* ── UPDATE REQUEST AREA ── */
+.update-badge {
+  position:absolute; bottom:14px; right:14px;
+  background:var(--accent); color:#0c0e16; border-radius:8px;
+  font-size:10px; font-weight:700; padding:3px 8px;
+  font-family:'JetBrains Mono',monospace;
+}
+
+/* ── EMPTY STATE ── */
+.empty-state { text-align:center; padding:50px 20px; color:var(--text3); }
+.empty-icon { font-size:48px; margin-bottom:12px; }
+.empty-text { font-size:14px; line-height:1.6; }
+
+/* ── SETTINGS LIST ── */
+.settings-item {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:16px; padding:16px; margin-bottom:8px;
+  display:flex; align-items:center; gap:14px; cursor:pointer;
+  transition:background 0.15s;
+}
+.settings-item:active { background:var(--surface2); }
+.settings-icon { font-size:22px; width:40px; height:40px; border-radius:12px; background:var(--bg3); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.settings-info { flex:1; }
+.settings-title { font-size:15px; font-weight:600; }
+.settings-sub { font-size:12px; color:var(--text3); margin-top:2px; }
+.settings-arrow { color:var(--text3); font-size:20px; }
+
+/* ── MINI CARD LIST ── */
+.mini-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:14px; padding:14px; margin-bottom:8px;
+  cursor:pointer; transition:background 0.15s;
+}
+.mini-card:active { background:var(--surface2); }
+.mini-card-q { font-size:13px; font-weight:600; color:var(--text); line-height:1.4; margin-bottom:5px; }
+.mini-card-meta { font-size:11px; color:var(--text3); font-family:'JetBrains Mono',monospace; display:flex; gap:8px; align-items:center; }
+
+/* ── EXAM COUNT SELECTOR ── */
+.count-selector { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+.count-btn {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:12px; padding:10px 16px; cursor:pointer;
+  font-size:14px; font-weight:700; font-family:'JetBrains Mono',monospace;
+  transition:all 0.15s; color:var(--text2);
+}
+.count-btn.active { background:var(--accent-dim); border-color:var(--accent); color:var(--accent); }
+.count-btn:active { transform:scale(0.96); }
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="topbar">
+  <button class="topbar-back" id="topbar-back" onclick="goBack()">‹</button>
+  <div style="flex:1">
+    <div class="topbar-title" id="topbar-title">KPSS Tarih</div>
+    <div class="topbar-sub" id="topbar-sub">Bilgi Kartları</div>
+  </div>
+  <div class="topbar-actions" id="topbar-actions"></div>
+</div>
+
+<main class="main">
+  <div class="content" id="content-area"></div>
+</main>
+
+<nav class="bottom-nav">
+  <button class="bnav-item active" id="bn-home" onclick="showPage('home')">
+    <span class="bnav-icon">📚</span><span class="bnav-label">Konular</span>
+  </button>
+  <button class="bnav-item" id="bn-sinav" onclick="showPage('sinav')">
+    <span class="bnav-icon">🎯</span><span class="bnav-label">Sınav</span>
+  </button>
+  <button class="bnav-item" id="bn-hata" onclick="showPage('hata')">
+    <span class="bnav-icon">🔥</span><span class="bnav-label">Hata Havuzu</span>
+    <span class="bnav-badge" id="hata-badge" style="display:none">0</span>
+  </button>
+  <button class="bnav-item" id="bn-istatistik" onclick="showPage('istatistik')">
+    <span class="bnav-icon">📊</span><span class="bnav-label">İstatistik</span>
+  </button>
+  <button class="bnav-item" id="bn-ayarlar" onclick="showPage('ayarlar')">
+    <span class="bnav-icon">⚙️</span><span class="bnav-label">Ayarlar</span>
+  </button>
+</nav>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalIfOutside(event)">
+  <div class="modal-sheet" id="modal-sheet">
+    <div class="modal-handle"></div>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// iOS RUBBER-BANDING ENGELLEYICI
+// ═══════════════════════════════════════════════════════════
+(function() {
+  var touchStartY = 0;
+  function isScrollable(el) {
+    while (el && el !== document.body) {
+      var s = window.getComputedStyle(el);
+      var oy = s.getPropertyValue('overflow-y');
+      if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight) return true;
+      el = el.parentElement;
+    }
+    return false;
+  }
+  document.addEventListener('touchstart', e => { touchStartY = e.touches[0].clientY; }, {passive:true});
+  document.addEventListener('touchmove', function(e) {
+    var el = e.target;
+    if (isScrollable(el)) {
+      var scrollEl = el;
+      while (scrollEl && scrollEl !== document.body) {
+        var s = window.getComputedStyle(scrollEl);
+        var oy = s.getPropertyValue('overflow-y');
+        if ((oy === 'auto' || oy === 'scroll') && scrollEl.scrollHeight > scrollEl.clientHeight) {
+          var touchY = e.touches[0].clientY;
+          var atTop = scrollEl.scrollTop <= 0 && touchY > touchStartY;
+          var atBottom = scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight && touchY < touchStartY;
+          if (atTop || atBottom) e.preventDefault();
+          return;
+        }
+        scrollEl = scrollEl.parentElement;
+      }
+    } else { e.preventDefault(); }
+  }, {passive:false});
+})();
+
+// ═══════════════════════════════════════════════════════════
+// KART VERİLERİ
+// ═══════════════════════════════════════════════════════════
+var TOPICS = {
+  ilk:      {label:"İlk Türk Devletleri",     icon:"🏺"},
+  islami:   {label:"Türk-İslam Devletleri",    icon:"☪️"},
+  selcuklu: {label:"Anadolu Selçukluları",      icon:"⚔️"},
+  kuruluş:  {label:"Osmanlı: Kuruluş",         icon:"🌙"},
+  yukselme: {label:"Osmanlı: Yükselme",         icon:"📈"},
+  duraklama:{label:"Osmanlı: Duraklama",        icon:"⏸️"},
+  gerileme: {label:"Osmanlı: Gerileme",         icon:"📉"},
+  dagılma:  {label:"Osmanlı: Dağılma",          icon:"🗺️"},
+  kurtulus: {label:"Kurtuluş Savaşı",           icon:"🏳️"},
+  inkılap:  {label:"Atatürk İnkılapları",       icon:"🇹🇷"},
+  genel:    {label:"Genel / Diğer",             icon:"📚"},
+};
+
+var DEFAULT_CARDS = [
+{id:"i1",topic:"ilk",q:"Büyük Hun Devleti'ni kuran ve güçlendiren hükümdarlar kimlerdir?",a:"<strong>Teoman (MÖ 220)</strong> kurdu. <strong>Mete Han</strong> döneminde en güçlü hâline geldi. Mete Han orduyu onluk sisteme göre düzenledi.",tip:"Teoman kurdu, Mete büyüttü"},
+{id:"i2",topic:"ilk",q:"Göktürk Devleti'nin tarihsel önemi nedir?",a:"Tarihte <strong>'Türk'</strong> adını kullanan ilk devlettir (552). <strong>Orhun Yazıtları</strong> Türk tarihinin ilk yazılı belgesidir. İlk kez 'kağan' unvanı kullanıldı.",tip:"Göktürk = İlk Türk adı + Orhun Yazıtları"},
+{id:"i3",topic:"ilk",q:"Orhun Yazıtları kime, kim tarafından dikilmiştir?",a:"<strong>Bilge Kağan</strong> ve <strong>Kültigin</strong> adına, <strong>Yollug Tigin</strong> tarafından yazılmıştır (8. yy). Türkçe bilinen ilk yazılı edebi metindir.",tip:"Bilge Kağan + Kültigin adına → Yollug Tigin yazdı"},
+{id:"i4",topic:"ilk",q:"Uygurlar diğer Türk devletlerinden nasıl ayrılır?",a:"Göçebelikten <strong>yerleşik hayata geçen ilk büyük Türk devleti</strong>. Tarım, ticaret ve sanatla uğraştılar. <strong>Maniheizm ve Budizm'i</strong> benimsediler. Matbaayı kullandılar.",tip:"Uygur = İlk yerleşik Türk + Maniheizm"},
+{id:"i5",topic:"ilk",q:"Hunların Avrupa'ya göçünün (375) dünya tarihine etkisi nedir?",a:"Batı'ya baskı yapan Hunlar, <strong>Kavimler Göçü'ne (375)</strong> yol açtı. Bu göç Roma İmparatorluğu'nun çöküşünü hızlandırdı ve Orta Çağ Avrupası'nı şekillendirdi.",tip:"Kavimler Göçü → Roma çöktü → Orta Çağ başladı"},
+{id:"i6",topic:"ilk",q:"Türk devletlerinde 'Töre' nedir?",a:"Töre; hukuk, gelenek ve ahlak kurallarının bütünüdür. Yazısız hukuk niteliğindedir. <strong>Hükümdarı da bağlardı</strong> — keyfi yönetimi sınırlayan en önemli unsurdu.",tip:"Töre = Hükümdarı da bağlayan yazısız hukuk"},
+{id:"i7",topic:"ilk",q:"Türk devletlerinde 'ikili yönetim' sistemi nasıl işlerdi?",a:"Ülke <strong>doğu (hakan) ve batı (yabgu)</strong> olarak ikiye ayrılarak yönetilirdi. Bu sistem zaman zaman taht kavgalarına ve devletin bölünmesine yol açtı.",tip:"İkili yönetim = Taht kavgası riski"},
+{id:"i8",topic:"ilk",q:"'Kut' anlayışı Türk devlet anlayışında ne ifade eder?",a:"Hükümdarın <strong>Tanrı tarafından seçildiğini</strong> ifade eden kutsal iktidar anlayışıdır. Kut kaybedilirse hükümdar tahtı bırakmak zorundaydı. Veraset sistemini doğrudan etkilerdi.",tip:"Kut = Tanrı'dan gelen iktidar. Kaybedince taht gider."},
+{id:"ti1",topic:"islami",q:"Karahanlılar İslam tarihinde neden önemlidir?",a:"<strong>İslam'ı kabul eden ilk Türk devletidir (940)</strong>. Türkçeyi resmi dil olarak kullanan ilk Müslüman Türk devletidir. Kutadgu Bilig ve Divanü Lügati't-Türk bu dönemde yazılmıştır.",tip:"Karahanlı = İslam'ı kabul eden ilk Türk devleti"},
+{id:"ti2",topic:"islami",q:"Kutadgu Bilig ve Divanü Lügati't-Türk'ün önemi nedir?",a:"<strong>Kutadgu Bilig:</strong> Yusuf Has Hacip'in siyasetname eseri, Türkçe yazılmış ilk İslami eserdir. <strong>Divanü Lügati't-Türk:</strong> Kaşgarlı Mahmut'un Arapçaya Türkçe öğretmek için yazdığı ilk Türkçe sözlüktür.",tip:"Kutadgu Bilig = ilk İslami Türkçe eser. Divanu = ilk Türkçe sözlük"},
+{id:"ti3",topic:"islami",q:"Gaznelilerin Türk-İslam tarihindeki yeri nedir?",a:"<strong>Sultan unvanını kullanan ilk Türk-İslam devletidir.</strong> Mahmut Gaznevî döneminde Hindistan'a 17 sefer düzenlendi. İran kültürünü benimsediler; Farsça resmi dil oldu.",tip:"Gazneli = Sultan unvanı ilk kez. 17 Hindistan seferi."},
+{id:"ti4",topic:"islami",q:"Büyük Selçuklu Devleti'nin kuruluşu ve önemi?",a:"<strong>Tuğrul Bey</strong> tarafından 1040 Dandanakan Savaşı'nın ardından kuruldu. Abbasi halifesini Büveyhoğulları'ndan kurtardı; Tuğrul Bey'e <strong>'Doğu ve Batı'nın Sultanı'</strong> unvanı verildi.",tip:"Dandanakan 1040 → Büyük Selçuklu. Tuğrul Bey kurtarıcı."},
+{id:"ti5",topic:"islami",q:"Nizamülmülk kimdir ve İslam tarihine katkısı nedir?",a:"Büyük Selçuklu veziridir. <strong>Nizamiye Medreselerini</strong> kurdu — İslam dünyasının ilk düzenli eğitim kurumlarıdır. 'Siyasetname' adlı eseri devlet yönetimi alanında klasik bir kaynak oldu.",tip:"Nizamülmülk = Nizamiye Medreseleri + Siyasetname"},
+{id:"ti6",topic:"islami",q:"Abbasi halifeliğinin Türk-İslam devletleriyle ilişkisi nasıldır?",a:"Abbasiler Türk askerî gücüne muhtaç hâle geldi. Türk komutanlar (<strong>emirler</strong>) fiili iktidarı ele geçirdi. Selçuklular halifeyi koruyarak <strong>siyasi meşruiyet</strong> kazandı.",tip:"Türkler askerî güç → Abbasi meşruiyet = karşılıklı çıkar"},
+{id:"as1",topic:"selcuklu",q:"Malazgirt Savaşı'nın önemi nedir?",a:"<strong>1071'de</strong> Sultan <strong>Alparslan</strong> Bizans İmparatoru Romanos Diogenes'i yendi. <strong>Anadolu'nun Türklere açılması</strong>nın kapısını araladı. Türk-İslam tarihinin dönüm noktasıdır.",tip:"Malazgirt 1071 = Anadolu'nun kapısı açıldı"},
+{id:"as2",topic:"selcuklu",q:"Anadolu Selçuklu Devleti ne zaman ve nasıl kuruldu?",a:"<strong>Kutalmışoğlu Süleyman Şah</strong> tarafından 1077'de Konya merkez alınarak kuruldu. Anadolu'nun iç bölgelerine Türk iskânını sağladı.",tip:"Süleyman Şah 1077 → Konya merkez"},
+{id:"as3",topic:"selcuklu",q:"I. Kılıç Arslan'ın Haçlılarla mücadelesi nasıl sonuçlandı?",a:"<strong>1. Haçlı Seferi (1096)</strong> sırasında İznik düşmesine rağmen direnişi sürdürdü. <strong>1101 Haçlı Seferi'ni</strong> büyük ölçüde dağıttı. Haçlıların Anadolu üzerinden geçişini engellemeye çalıştı.",tip:"I. Kılıç Arslan = Haçlılara karşı direniş"},
+{id:"as4",topic:"selcuklu",q:"Anadolu Selçuklularının en parlak dönemi hangisidir?",a:"<strong>I. Alaeddin Keykubat</strong> dönemi (1220-1237). Ticaret yolları açıldı, kervansaraylar yapıldı, Akdeniz'e ulaşıldı. Selçuklu sanatı ve mimarisi zirveye çıktı.",tip:"I. Alaeddin Keykubat = Selçuklu'nun altın çağı"},
+{id:"as5",topic:"selcuklu",q:"Kösedağ Savaşı'nın (1243) sonuçları nelerdir?",a:"Moğollara karşı ağır yenilgi. Anadolu Selçukluları <strong>Moğol (İlhanlı) hâkimiyetine</strong> girdi. Devletin fiilen çöküşü başladı; Anadolu'da beylikler dönemi doğdu.",tip:"Kösedağ 1243 = Selçuklu çöküşü, beylikler dönemi"},
+{id:"as6",topic:"selcuklu",q:"Anadolu Selçuklularında 'iktâ' sistemi nasıl işliyordu?",a:"Devlet arazisi askerlere <strong>maaş karşılığı</strong> olarak dağıtıldı; asker bu araziden vergi toplar, karşılığında savaşa katılırdı. Osmanlı tımar sisteminin temelini oluşturdu.",tip:"İktâ → Osmanlı tımar sistemi"},
+{id:"ok1",topic:"kuruluş",q:"Osmanlı Devleti'nin kuruluşu ve Ertuğrul Gazi'nin rolü nedir?",a:"<strong>Ertuğrul Gazi</strong>, Söğüt ve Domaniç'te uç beyliği kurdu. Oğlu <strong>Osman Bey</strong> 1299'da bağımsızlığını ilan etti. Selçuklu'nun çöküşü fırsatı yarattı.",tip:"Ertuğrul Söğüt → Osman 1299"},
+{id:"ok2",topic:"kuruluş",q:"Osmanlı'nın Rumeli'ye geçişi nasıl gerçekleşti?",a:"<strong>Orhan Bey</strong> döneminde (1345-46) Bizans iç savaşına müdahale edildi. <strong>Süleyman Paşa</strong> 1354'te Gelibolu'yu aldı. İlk Rumeli toprağı böyle kazanıldı.",tip:"Gelibolu 1354 = Rumeli'ye ilk adım"},
+{id:"ok3",topic:"kuruluş",q:"I. Murat döneminin en önemli gelişmeleri nelerdir?",a:"<strong>Kapıkulu ordusu ve yeniçeri teşkilatı</strong> kuruldu. <strong>Devşirme sistemi</strong> başlatıldı. Osmanlı'nın Balkan hâkimiyeti genişledi. <strong>1. Kosova Savaşı'nda (1389)</strong> I. Murat şehit oldu.",tip:"I. Murat = Yeniçeri + Devşirme + Kosova şehidi"},
+{id:"ok4",topic:"kuruluş",q:"Yıldırım Bayezid döneminin zaferleri ve felaketi nelerdir?",a:"<strong>Niğbolu Savaşı (1396)</strong> Haçlılara karşı kazanıldı. Ancak <strong>Ankara Savaşı'nda (1402)</strong> Timur'a esir düştü. Bu yenilgi Osmanlı'da <strong>Fetret Devri'ni (1402-13)</strong> başlattı.",tip:"Niğbolu zafer → Ankara yenilgi → Fetret devri"},
+{id:"ok5",topic:"kuruluş",q:"Fetret Devri nedir ve nasıl sona erdi?",a:"1402-1413 yılları arası Yıldırım'ın oğulları arasındaki <strong>taht mücadelesi</strong> dönemi. <strong>Çelebi Mehmet</strong> rakiplerini ortadan kaldırarak Osmanlı birliğini yeniden sağladı.",tip:"Fetret 1402-13 → Çelebi Mehmet birleştirdi"},
+{id:"ok6",topic:"kuruluş",q:"Osmanlı'da 'tımar sistemi' nedir?",a:"Devlet arazisinin asker ya da memurlara <strong>hizmet karşılığı</strong> verildiği düzen. Tımar sahibi (sipahi) gelir toplar, savaşa katılır. Merkezi hazineye yük bindirmeden büyük ordu kurulmasını sağladı.",tip:"Tımar = Merkezi bütçe yüklenmeden büyük ordu"},
+{id:"oy1",topic:"yukselme",q:"Fatih Sultan Mehmet İstanbul'u hangi yöntemlerle fethetti?",a:"<strong>Rumeli Hisarı</strong> inşa edildi, boğaz kontrolü alındı. Dev toplar döktürüldü (<strong>Şahi topu</strong>). Gemiler karadan Haliç'e taşındı. <strong>29 Mayıs 1453</strong>'te İstanbul fethedildi.",tip:"Rumeli Hisarı + Şahi top + Gemiler karadan = Fetih"},
+{id:"oy2",topic:"yukselme",q:"İstanbul'un fethinin dünya tarihine etkileri nelerdir?",a:"<strong>Orta Çağ'ın bitişi ve Yeni Çağ'ın başlangıcı</strong> kabul edilir. Bizans İmparatorluğu sona erdi. İpek Yolu büyük ölçüde Osmanlı kontrolüne geçti; bu durum Avrupalıları yeni yollar aramaya itti.",tip:"1453 = Orta Çağ bitti, Yeni Çağ başladı"},
+{id:"oy3",topic:"yukselme",q:"Yavuz Sultan Selim'in Doğu seferleri ne kazandırdı?",a:"<strong>Çaldıran (1514)</strong>: Safevilerle savaşıldı, Doğu Anadolu alındı. <strong>Mercidabık (1516)</strong> ve <strong>Ridaniye (1517)</strong>: Memlükler yenildi, Mısır ve Suriye alındı. <strong>Hilafet Osmanlı'ya geçti.</strong>",tip:"Yavuz = Çaldıran + Mercidabık + Ridaniye + Hilafet"},
+{id:"oy4",topic:"yukselme",q:"Kanuni Sultan Süleyman döneminde Osmanlı nasıl bir güce ulaştı?",a:"Batı'da <strong>Mohaç (1526)</strong> ile Macaristan alındı, Viyana kuşatıldı. Doğu'da Irakeyn Seferi yapıldı. <strong>Barbaros Hayrettin Paşa</strong> ile Akdeniz'de hâkimiyet kuruldu. Kapitülasyonlar Fransa'ya verildi.",tip:"Kanuni = Mohaç + Akdeniz hâkimiyeti + Kapitülasyonlar"},
+{id:"oy5",topic:"yukselme",q:"Osmanlı'da 'devşirme sistemi' nasıl işlerdi?",a:"Hristiyan ailelerin çocukları alınır (<strong>pencik</strong>), Müslüman ve Türk kültürüyle yetiştirilirdi. Yeteneklileri saraya (<strong>Enderun</strong>), diğerleri yeniçeri ocağına alınırdı. Devlete bağlı bürokrasi oluşturdu.",tip:"Devşirme = Pencik → Enderun ya da Yeniçeri"},
+{id:"oy6",topic:"yukselme",q:"Osmanlı'da 'Divan-ı Hümayun' nasıl çalışırdı?",a:"Devlet işlerinin görüşüldüğü en yüksek yürütme organı. <strong>Sadrazam</strong> başkanlığında toplanırdı. Fatih'ten itibaren padişah Divan'a katılmayarak 'kafes'ten izledi.",tip:"Divan = Osmanlı 'bakanlar kurulu'. Fatih'ten sonra padişah katılmadı."},
+{id:"oy7",topic:"yukselme",q:"Osmanlı'nın yükselme döneminde uyguladığı 'istimalet' politikası nedir?",a:"Fethedilen topraklardaki halka <strong>hoşgörüyle davranma</strong> politikası. Vergi indirimi ve din özgürlüğü tanındı. Bu politika Balkan fetihlerinin kalıcılığını sağladı.",tip:"İstimalet = Hoşgörü ile kalıcı fetih"},
+{id:"od1",topic:"duraklama",q:"Osmanlı'nın duraklama döneminin genel nedenleri nelerdir?",a:"Uzun ve yıpratıcı savaşlar, tımar sisteminin bozulması, <strong>Coğrafi Keşifler</strong> ile ticaret yollarının kaybolması, devşirme ve yeniçeri sorunları, sık padişah değişikliği.",tip:"Coğrafi Keşifler + Tımar bozulması + Yeniçeri sorunu"},
+{id:"od2",topic:"duraklama",q:"I. Ahmet döneminde yapılan 'Ekber ve Erşed' sistemi nedir?",a:"Eski 'kardeş katli' geleneğinin yerini alan veraset sistemi. Artık tahta en büyük ve en olgun erkek geçecektir. Sancağa çıkma sistemi kaldırıldı, şehzadeler <strong>kafes</strong> denilen saraya kapatıldı.",tip:"Ekber-Erşed = Kafes usulü + Kardeş katli sona erdi"},
+{id:"od3",topic:"duraklama",q:"Celali İsyanları nedir ve etkileri nelerdir?",a:"17. yy başında Anadolu'da patlak veren köylü ve asker isyanları. Tımar sisteminin çöküşü, işsiz levent ve sekban grupları neden oldu. <strong>Büyük Kaçgunluk (1603-08)</strong> Anadolu'yu harabeye çevirdi.",tip:"Celali = Tımar çöküşü → Anadolu kaçışı"},
+{id:"od4",topic:"duraklama",q:"Osmanlı'da 'Kadızadeliler hareketi' nedir?",a:"17. yy'da Kadızade Mehmet Efendi önderliğinde gelişen <strong>dini tutuculuk hareketi</strong>. Kahvehane ve tekkelere karşı çıktılar. Yenilikleri bid'at sayarak sosyal reformları engelledi.",tip:"Kadızadeliler = Dini tutuculuk → yeniliğe engel"},
+{id:"od5",topic:"duraklama",q:"Osmanlı'da 'Islahat' çabaları duraklama döneminde nasıl sonuçlandı?",a:"Koçi Bey Risalesi gibi raporlarla sorunlar tespit edildi. Ancak yeniçerilerin ve saray çevresinin direnci reformların önünü kapattı. <strong>Köprülü Ailesinin vezirliği</strong> kısa süreli bir canlanma sağladı.",tip:"Koçi Bey → Sorunlar görüldü ama çözülemedi. Köprülüler kısa canlanma."},
+{id:"og1",topic:"gerileme",q:"Karlofça Antlaşması (1699) neden önemlidir?",a:"Osmanlı'nın <strong>ilk büyük toprak kaybı</strong>. Macaristan ve Mora Avusturya'ya, Podolya Polonya'ya, Azak Rusya'ya verildi. Denge Batı lehine bozuldu.",tip:"Karlofça 1699 = İlk büyük toprak kaybı"},
+{id:"og2",topic:"gerileme",q:"Lale Devri (1718-1730) nedir?",a:"<strong>Nevşehirli Damat İbrahim Paşa</strong> döneminde Batı'ya açılma süreci. İstanbul'da matbaa kuruldu (<strong>İbrahim Müteferrika, 1727</strong>), kütüphane ve çiçek aşısı geldi. Patrona Halil isyanıyla sona erdi.",tip:"Lale Devri = Matbaa 1727 + Batıya ilk açılış"},
+{id:"og3",topic:"gerileme",q:"Küçük Kaynarca Antlaşması (1774) neden kritik öneme sahiptir?",a:"Rusya'ya <strong>Kırım üzerinde protektif hak</strong> tanındı (Kırım fiilen kaybedildi). Rusya Osmanlı'daki Ortodoks Hristiyanların koruyucusu oldu. <strong>En ağır gerileme antlaşması</strong> olarak kabul edilir.",tip:"Küçük Kaynarca 1774 = Kırım gitti + Rusya iç işlere karıştı"},
+{id:"og4",topic:"gerileme",q:"Nizam-ı Cedid nedir ve kimin döneminde uygulandı?",a:"<strong>III. Selim</strong> döneminde (1789-1807) Avrupai tarzda kurulan yeni ordu. Avrupa eğitim tekniklerini benimsedi. Yeniçerilerin tepkisi ve <strong>Kabakçı Mustafa İsyanı</strong> ile kaldırıldı.",tip:"Nizam-ı Cedid = III. Selim'in yeni ordusu. Yeniçeriler isyan etti."},
+{id:"og5",topic:"gerileme",q:"Sened-i İttifak (1808) nedir ve önemi nedir?",a:"<strong>II. Mahmut</strong> ile ayanlar arasında imzalandı. Padişah ilk kez ayanların varlığını resmen tanıdı. <strong>Osmanlı'nın Magna Carta'sı</strong> olarak da anılır; merkezi otoritenin zayıfladığını gösterir.",tip:"Sened-i İttifak = Padişah ilk kez kısıtlandı"},
+{id:"og6",topic:"gerileme",q:"II. Mahmut'un yeniçeri ocağını kaldırması nasıl gerçekleşti?",a:"<strong>Vaka-i Hayriye (1826)</strong> adıyla tarihleşti. Yeniçeriler isyan edince II. Mahmut halkı ve ulemayı yanına çekerek ocağı toplarla yok etti. Yerine <strong>Asakir-i Mansure-i Muhammediye</strong> kuruldu.",tip:"Vaka-i Hayriye 1826 = Yeniçeri kaldırıldı"},
+{id:"og7",topic:"gerileme",q:"Tanzimat Fermanı (1839) ne getirdi?",a:"<strong>Mustafa Reşit Paşa</strong> tarafından ilan edildi. <strong>Can, mal ve namus güvencesi</strong>, eşit vergi, adil yargılama hakları tanındı. Osmanlı'da anayasal sürecin başlangıcı sayılır.",tip:"Tanzimat 1839 = Can + Mal + Namus güvencesi"},
+{id:"og8",topic:"gerileme",q:"Islahat Fermanı (1856) neden çıkarıldı?",a:"Kırım Savaşı sonrası <strong>Paris Antlaşması</strong> öncesinde yayımlandı. Azınlıklara daha geniş haklar tanındı. Büyük devletlerin baskısı sonucu çıkan ferman, <strong>iç değil dış baskı</strong> ürünüdür.",tip:"Islahat 1856 = Azınlık hakları + Dış baskı ürünü"},
+{id:"d1",topic:"dagılma",q:"Dağılma dönemini başlatan fikir akımı nedir?",a:"<strong>Fransız İhtilali (1789)</strong> ile yayılan milliyetçilik akımı. Osmanlı'daki azınlıkları bağımsızlık için harekete geçirdi.",tip:"Fransız İhtilali = Dağılmanın fitili"},
+{id:"d2",topic:"dagılma",q:"Yunan İsyanı (1821) nasıl sonuçlandı?",a:"<strong>Mora Antlaşması (1829)</strong> ile Yunanistan bağımsızlığını kazandı. Osmanlı'nın Balkanlardaki ilk büyük toprak ve nüfus kaybı.",tip:"Mora 1829 = İlk kopan Yunanistan"},
+{id:"d3",topic:"dagılma",q:"Kırım Savaşı (1853-56) ne anlama gelir?",a:"Osmanlı <strong>İngiltere ve Fransa</strong> ile Rusya'ya karşı savaştı. <strong>Paris Antlaşması (1856)</strong> ile Osmanlı toprak bütünlüğü güvence altına alındı ama <strong>ilk dış borç</strong> alındı.",tip:"Kırım = Kazandık + Borçlandık + Paris Antlaşması"},
+{id:"d4",topic:"dagılma",q:"Ayastefanos ve Berlin Antlaşmaları arasındaki temel fark nedir?",a:"<strong>Ayastefanos (1878):</strong> Rusya'nın Osmanlı'ya dayattığı, Rusya lehine ağır antlaşma. <strong>Berlin (1878):</strong> Avrupa devletlerinin müdahalesiyle Ayastefanos'u revize etmesiyle oluştu.",tip:"Ayastefanos = Rusya rüyası | Berlin = Avrupa uyandı"},
+{id:"d5",topic:"dagılma",q:"1. ve 2. Balkan Savaşı sonuçları nasıl farklılaşır?",a:"<strong>1. Balkan (1912-13):</strong> Balkan devletleri Osmanlı'yı yendi → Londra Antlaşması. <strong>2. Balkan (1913):</strong> Balkan devletleri kendi aralarında savaştı → Bükreş Antlaşması + Osmanlı Edirne'yi geri aldı.",tip:"1'de kaybettik, 2'de Edirne'yi kaptık!"},
+{id:"d6",topic:"dagılma",q:"Trablusgarp Savaşı (1911-12) ne ile sonuçlandı?",a:"<strong>İtalya</strong> ile yapılan savaş. <strong>Uşi Antlaşması (1912)</strong> ile Libya İtalya'ya bırakıldı. Osmanlı'nın Afrika'daki son toprağı gitti. Mustafa Kemal bu savaşta görev yaptı.",tip:"Uşi 1912 = Libya gitti. Mustafa Kemal görevde."},
+{id:"d7",topic:"dagılma",q:"Mondros Ateşkesi (30 Ekim 1918) ne anlama gelir?",a:"1. Dünya Savaşı'nı Osmanlı için sona erdirdi. Osmanlı'yı <strong>işgale açık</strong> bıraktı. <strong>Kurtuluş Savaşı'nın fiili başlangıç noktası</strong> olarak kabul edilir.",tip:"Mondros = Dağılmanın sonu, Kurtuluş'un başlangıcı"},
+{id:"d8",topic:"dagılma",q:"İttihat ve Terakki Cemiyeti'nin Osmanlı tarihindeki rolü nedir?",a:"1908 <strong>II. Meşrutiyet</strong>ini ilan ettirdi. Osmanlı'yı 1. Dünya Savaşı'na soktu. <strong>Enver, Talat, Cemal Paşalar</strong> 'üç paşalar' olarak ülkeyi yönetti. Savaş sonrası kaçarak yurt dışına gittiler.",tip:"İTC = II. Meşrutiyet + Savaşa giriş + Üç Paşalar"},
+{id:"ks1",topic:"kurtulus",q:"Mustafa Kemal'in Samsun'a çıkışı neden önemlidir?",a:"<strong>19 Mayıs 1919</strong> — Kurtuluş Savaşı'nın fiili başlangıcı kabul edilir. Mustafa Kemal burada direniş örgütleme çalışmalarını başlattı.",tip:"19 Mayıs 1919 = Kurtuluş başlangıcı"},
+{id:"ks2",topic:"kurtulus",q:"Amasya Genelgesi (22 Haziran 1919) ne diyordu?",a:"Kurtuluşun milli iradeye dayandığını ilan eden ilk belgedir. Kongre toplamaya davet içeriyordu.",tip:"Amasya = İlk belge, milli iradeye çağrı"},
+{id:"ks3",topic:"kurtulus",q:"Erzurum Kongresi (23 Temmuz - 7 Ağustos 1919) ne kararlaştırdı?",a:"Doğu Anadolu'nun korunması esas alındı. <strong>Manda ve himaye reddedildi.</strong> Mustafa Kemal başkanlığa seçildi. Milli sınırlar içinde tam bağımsızlık hedeflendi.",tip:"Erzurum = Manda reddedildi + Milli sınırlar"},
+{id:"ks4",topic:"kurtulus",q:"Sivas Kongresi (4-11 Eylül 1919) neden daha kapsamlıdır?",a:"<strong>Tüm Anadolu'yu</strong> temsil eden ilk kongre. Anadolu ve Rumeli Müdafaa-i Hukuk Cemiyeti birleştirildi. Mustafa Kemal yine başkanlığa seçildi.",tip:"Sivas = Tüm Anadolu. Cemiyetler birleşti."},
+{id:"ks5",topic:"kurtulus",q:"TBMM ne zaman ve nasıl açıldı?",a:"<strong>23 Nisan 1920</strong>'de Ankara'da açıldı. Meclis hem yasama hem yürütme görevini üstlendi. Mustafa Kemal başkanlığa seçildi. İlk hükümet (<strong>İcra Vekilleri Heyeti</strong>) kuruldu.",tip:"TBMM = 23 Nisan 1920, Ankara"},
+{id:"ks6",topic:"kurtulus",q:"Sakarya Meydan Muharebesi'nin (23 Ağustos - 13 Eylül 1921) önemi?",a:"Yunanlıların son büyük taarruzu durduruldu. Mustafa Kemal <strong>'Başkomutanlık'</strong> yetkisini aldı ve <strong>Gazi</strong> unvanıyla <strong>Mareşal</strong> rütbesi verildi.",tip:"Sakarya = Son Yunan taarruzu + Mustafa Kemal Gazi oldu"},
+{id:"ks7",topic:"kurtulus",q:"Büyük Taarruz ve Başkomutan Meydan Muharebesi (1922) sonuçları?",a:"<strong>26-30 Ağustos 1922.</strong> Yunan kuvvetleri büyük yenilgiye uğratıldı. <strong>9 Eylül 1922</strong>'de İzmir kurtarıldı. Mudanya Ateşkesi ve ardından Lozan görüşmeleri başladı.",tip:"Büyük Taarruz = 26 Ağustos. İzmir = 9 Eylül 1922."},
+{id:"ks8",topic:"kurtulus",q:"Mudanya Ateşkesi (11 Ekim 1922) ne sağladı?",a:"Osmanlı değil <strong>TBMM hükümeti</strong> imzaladı. İtilaf devletleri Doğu Trakya ve İstanbul'u boşaltmayı kabul etti. <strong>Siyasi zafer</strong> askerî zaferle taçlandırıldı.",tip:"Mudanya = TBMM imzaladı. Siyasi zafer."},
+{id:"ks9",topic:"kurtulus",q:"Lozan Antlaşması (24 Temmuz 1923) neleri belirledi?",a:"Türkiye'nin <strong>tam bağımsızlığı</strong> uluslararası alanda tanındı. Kapitülasyonlar kaldırıldı. Sınırlar belirlendi. <strong>Nüfus mübadelesi</strong> (Türk-Yunan) kararlaştırıldı.",tip:"Lozan = Tam bağımsızlık + Kapitülasyonlar kalktı"},
+{id:"ai1",topic:"inkılap",q:"Saltanatın kaldırılması (1 Kasım 1922) nasıl gerçekleşti?",a:"Saltanat ve hilafet birbirinden ayrıldı, saltanat kaldırıldı. <strong>Vahdettin ülkeyi terk etti.</strong> Bu adım cumhuriyetin ilanının önünü açtı.",tip:"Saltanat = 1 Kasım 1922. Vahdettin kaçtı."},
+{id:"ai2",topic:"inkılap",q:"Cumhuriyetin ilanı (29 Ekim 1923) süreci nasıl gelişti?",a:"Hükümet bunalımı bahanesiyle anayasa değişikliği yapıldı. <strong>Devletin adı Türkiye Cumhuriyeti</strong>, yönetim şekli cumhuriyet oldu. İlk cumhurbaşkanı <strong>Mustafa Kemal</strong> seçildi.",tip:"29 Ekim 1923 = Cumhuriyet + Mustafa Kemal ilk CB"},
+{id:"ai3",topic:"inkılap",q:"Halifeliğin kaldırılması (3 Mart 1924) aynı gün ne getirildi?",a:"Aynı gün <strong>Şeriye mahkemeleri, Diyanet İşleri Başkanlığı kuruldu, Erkan-ı Harbiye Vekâleti</strong> kaldırıldı. Tevhid-i Tedrisat Kanunu çıkarıldı: eğitim tekleştirildi.",tip:"3 Mart 1924 = Hilafet + Şeriye mahkemeleri kaldırıldı"},
+{id:"ai4",topic:"inkılap",q:"Tevhid-i Tedrisat Kanunu (3 Mart 1924) ne getirdi?",a:"Tüm okullar <strong>Milli Eğitim Bakanlığı</strong>'na bağlandı. Medreseler kapatıldı. Eğitimde <strong>laiklik ve birlik</strong> sağlandı. Yabancı ve azınlık okulları denetim altına alındı.",tip:"Tevhid-i Tedrisat = Eğitim birliği. Medreseler kapandı."},
+{id:"ai5",topic:"inkılap",q:"Harf İnkılabı (1 Kasım 1928) ne zaman ve nasıl uygulandı?",a:"Arap alfabesinden Latin alfabesine geçildi. <strong>Millet Mektepleri</strong> açılarak yetişkinlere yeni alfabe öğretildi. Gazete ve kitaplarda yeni harfler zorunlu hale getirildi.",tip:"Harf 1928 = Latin alfabesi + Millet Mektepleri"},
+{id:"ai6",topic:"inkılap",q:"Türk Tarih Kurumu (1931) ve Türk Dil Kurumu (1932) neden kuruldu?",a:"<strong>TTK:</strong> Türk tarihini bilimsel temelde araştırmak. <strong>TDK:</strong> Türkçeyi yabancı dillerin etkisinden arındırmak, özleştirmek. İkisi de Atatürk'ün doğrudan girişimiyle kuruldu.",tip:"TTK 1931 = Tarih. TDK 1932 = Dil arındırma."},
+{id:"ai7",topic:"inkılap",q:"Medeni Kanun (1926) Türk toplumuna ne getirdi?",a:"İsviçre Medeni Kanunu'ndan alındı. <strong>Tek eşlilik, kadının boşanma hakkı, miras eşitliği</strong> sağlandı. Dini nikâh yerine resmi nikâh geçerli oldu.",tip:"Medeni Kanun 1926 = Tek eşlilik + Kadın hakları"},
+{id:"ai8",topic:"inkılap",q:"Kadınlara seçme ve seçilme hakları ne zaman tanındı?",a:"<strong>1930:</strong> Belediye seçimlerinde oy hakkı. <strong>1933:</strong> Muhtarlık seçimleri. <strong>1934:</strong> Milletvekili seçme ve seçilme hakkı — pek çok Avrupa ülkesinden önce.",tip:"1930 Belediye → 1934 TBMM. Avrupa'dan önce!"},
+{id:"ai9",topic:"inkılap",q:"Soyadı Kanunu (1934) ne amaçlamaktaydı?",a:"Herkese <strong>soyadı alma zorunluluğu</strong> getirildi. Unvan ve lakapların kullanımı yasaklandı. TBMM Mustafa Kemal'e <strong>'Atatürk'</strong> soyadını verdi.",tip:"Soyadı 1934 = Herkes soyad aldı. Mustafa Kemal → Atatürk"},
+{id:"ai10",topic:"inkılap",q:"Atatürk inkılapları hangi temel ilkelere dayanır?",a:"<strong>Cumhuriyetçilik, Milliyetçilik, Halkçılık, Devletçilik, Laiklik, Devrimcilik.</strong> Bu altı ilke 1937'de Anayasa'ya girdi ve 'Altı Ok' olarak sembolleşti.",tip:"6 Ok: CumHalDevLaikDevr → 1937 Anayasa'ya girdi"},
+{id:"x1",topic:"dagılma",q:"Sykes-Picot Gizli Antlaşması nedir?",a:"Günümüz Ortadoğu'sunu şekillendiren gizli antlaşmadır. Fransa Suriye ve Lübnan'ı, İngiltere Irak ve Ürdün'ü aldı.",tip:"Irak İngiltere'ye, Doğu Ruslara"},
+{id:"x2",topic:"dagılma",q:"McMahon Gizli Antlaşması nedir?",a:"İngilizlerin Araplara bağımsız devlet kurma sözü verdiği gizli antlaşmadır.",tip:"Ulusçuluk, din olgusunun önünde"},
+{id:"x3",topic:"dagılma",q:"Balfour Deklarasyonu nedir?",a:"Filistin'de İsrail Devleti'ni kurma sözü veren belgedir.",tip:"İngiltere ve Yahudiler"},
+{id:"x4",topic:"dagılma",q:"Gizli antlaşmalara katılmayan devletler hangileridir?",a:"<strong>ABD, Ermenistan, Yunanistan, SSCB</strong> gizli antlaşmalara katılmadı.",tip:"4 dışarıda kalan"},
+{id:"x5",topic:"dagılma",q:"Gizli antlaşmaları ifşa eden devlet hangisidir?",a:"<strong>Bolşevik Rusya</strong> — Çarlık Rusya'nın yerini alan SSCB, Sarı Kitap ile belgeleri yayımladı.",tip:"Çarlık gitti, Bolşevikler ifşa etti"},
+{id:"x6",topic:"dagılma",q:"1957 Eisenhower Doktrini nedir?",a:"<strong>ABD</strong>'nin Ortadoğu'da Rus komünizmine karşı aldığı doktrin. SSCB tehdidine karşı bölge ülkelerine destek sözü verildi.",tip:"SSCB Komünizm Tehdidi"},
+{id:"x7",topic:"dagılma",q:"Osmanlı'yı 1. Dünya Savaşı'na sokan olay nedir?",a:"<strong>Goben (Yavuz)</strong> ve <strong>Breslav (Midilli)</strong> adlı iki Alman gemisi boğazdan geçip Rusya'nın askeri tesislerini bombaladı.",tip:"Alman gemileri Rus limanlarını bombaladı"},
+{id:"x8",topic:"dagılma",q:"Sanayi Devrimi'nin asıl sebepleri nelerdir?",a:"<strong>Ham madde arayışı, pazar, silahlanma, bloklaşma</strong> — bu dört unsur Sanayi Devrimi'ni tetikledi.",tip:"Ham madde + Pazar + Silahlanma + Bloklaşma"},
+{id:"x9",topic:"dagılma",q:"1. Dünya Savaşı'nda tarafsız devletler hangileridir?",a:"<strong>Danimarka, İsveç, Norveç, İspanya, Hollanda, İsviçre</strong>",tip:"DİNİH — baş harfler"},
+{id:"x10",topic:"dagılma",q:"2. Balkan Savaşı'nda Edirne'yi geri alan komutan kimdir?",a:"<strong>Enver Paşa</strong> Edirne'yi geri aldı.",tip:"Enver Paşa = Edirne'nin fatihi"},
+{id:"x11",topic:"dagılma",q:"Enver Paşa ve Kuşçubaşı Eşref'in kurduğu cumhuriyet nedir?",a:"<strong>Batı Trakya Cumhuriyeti</strong> — ilk ve en kısa süreli cumhuriyet olma özelliğini taşır.",tip:"Enver Paşa + Kuşçubaşı Eşref kurdu"},
+{id:"x12",topic:"dagılma",q:"Edirne Vak'ası nedir?",a:"<strong>II. Mustafa</strong>'nın tahttan indirilip <strong>III. Selim</strong>'in tahta geçtiği olaydır.",tip:"2. Mustafa out, 3. Selim in"},
+{id:"x13",topic:"dagılma",q:"1699 Karlofça Antlaşması'nı imzalayan devletler hangileridir?",a:"<strong>Venedik, Avusturya, Rusya, Lehistan, Malta</strong>",tip:"VARLM — baş harfler"},
+{id:"x14",topic:"dagılma",q:"Pasarofça Antlaşması nedir?",a:"<strong>Lale Devri'nin başlamasına</strong> zemin hazırlayan antlaşmadır. Venedik ve Avusturya ile Petervaradin Savaşı kaybedildikten sonra imzalandı.",tip:"Pasarofça = Lale Devri başlangıcı"},
+{id:"x15",topic:"dagılma",q:"I. ve II. Belgrad Antlaşmaları ne anlama gelir?",a:"Osmanlı'nın Rusları yenmesinin ardından imzalandı. <strong>I. Mahmut</strong> döneminde, <strong>Humbaracı Ahmet'in</strong> toplarının zaferdeki etkisi büyük olmuştur.",tip:"Humbaracı Ahmet = zafer mimarı"},
+{id:"x16",topic:"dagılma",q:"Küçük Kaynarca Antlaşması Kırım meselesini nasıl çözdü?",a:"<strong>Kırım'ın 1. ilhakı</strong>. Kırım bağımsız ilan edildi ama dini yönden Osmanlı'ya bağlı kaldı.",tip:"Kırım bağımsız ama dini yönden Osmanlı'da"},
+{id:"x17",topic:"dagılma",q:"1779 Aynalıkavak Tenkihnamesi nedir?",a:"<strong>Şahin Giray</strong> Kırım'ın başına geçti. Kırım özerkleştirildi.",tip:"Kırım özerkleşti"},
+{id:"x18",topic:"dagılma",q:"1792 Yaş Antlaşması ne getirdi?",a:"<strong>Kırım Rusya'ya bağlandı.</strong> Osmanlı'nın gerileme dönemi bu antlaşmayla sona erdi.",tip:"Osmanlı gerileme sona erdi"},
+{id:"x19",topic:"duraklama",q:"Lale Devri ıslahatları hangi alanlarda yapıldı?",a:"Bu dönemdeki ıslahatlar <strong>hep askeri ve mali</strong> alandadır.",tip:"3. Ahmed dönemi"},
+{id:"x20",topic:"duraklama",q:"Lale Devri'nin önemli kişileri kimlerdir?",a:"Padişah <strong>3. Ahmed</strong>, Sadrazam <strong>Nevşehirli Damat İbrahim Paşa</strong>, şair <strong>Nedim</strong>, minyatürde <strong>Levni</strong>.",tip:"Padişah + Sadrazam + Şair + Ressam"},
+{id:"x21",topic:"duraklama",q:"Lale Devri'nde iç ve dış ticaret nasıl gelişti?",a:"İç dış ticaret gelişti, <strong>çini, kumaş, çuha</strong> atölyeleri kuruldu. Matbaa geldi. Hattat ve müstensihlerin işini kaybetmemesi için <strong>dini eser basımı yasaklandı.</strong>",tip:"Matbaa geldi ama dini eser basılmadı"},
+{id:"x22",topic:"duraklama",q:"Lale Devri'nin önemli gelişmeleri nelerdir?",a:"Avrupa'ya geçici elçi <strong>28 Çelebi Mehmet</strong> (Sefaretname), Tulumbacılar kuruldu, İran'dan çiçek aşısı geldi, Tercüme Odaları kuruldu, Barok-Rokoko eserlere başlandı. Basılan ilk eser: <strong>Vankulu Lügati</strong>.",tip:"28 Çelebi + Tulumba + Aşı + Tercüme + Vankulu"},
+{id:"x23",topic:"duraklama",q:"Lale Devri'nde askeri alanda ıslahat yapıldı mı?",a:"<strong>HAYIR!</strong> Lale Devri'nde askeri alanda hiçbir ıslahat yapılmadı.",tip:"Lale Devri = Askeri ıslahat YOK"},
+{id:"x24",topic:"duraklama",q:"3. Ahmed'in hocası ve önemi nedir?",a:"<strong>Yanyalı Esat Efendi (Muallim-i Sani)</strong> — 3. Ahmed'e Aristo görüşlerini anlatır.",tip:"Muallim-i Sani = 3. Ahmed'in hocası"},
+{id:"x25",topic:"gerileme",q:"I. Mahmut (1730-1754) döneminin önemi nedir?",a:"<strong>İlk Batı tarzı askeri ıslahatlar</strong> yapıldı. Hendesehane açıldı. Humbaracı Ahmet getirildi. Fransa kapitülasyonu kalıcı hale geldi.",tip:"Lale Devri bittikten sonra gelen padişah"},
+{id:"x26",topic:"gerileme",q:"Batı tarzı ilk askeri teknik okul hangisidir?",a:"<strong>Hendesehane</strong> — I. Mahmut döneminde açıldı.",tip:"I. Mahmut + Hendesehane"},
+{id:"x27",topic:"gerileme",q:"Humbaracı Ahmet kimdir?",a:"I. Mahmut'un Batı'dan getirdiği topçu uzmanı. Osmanlı'nın Rusya ve Avusturya'ya karşı savaşı kazanmasında, <strong>I. ve II. Belgrad Antlaşmaları</strong>nın imzalanmasında belirleyici rol oynadı.",tip:"Belgrad zaferinin topçu mimarı"},
+{id:"x28",topic:"gerileme",q:"DHO'nun (Deniz Harp Okulu) temeli olan kurumlar nelerdir?",a:"<strong>Tersane Hendesahanesi</strong> ve <strong>Sürat Topçu Ocakları</strong> — 3. Mustafa dönemi askeri ıslahatı.",tip:"3. Mustafa dönemi"},
+{id:"x29",topic:"gerileme",q:"3. Mustafa döneminin önemli gelişmeleri nelerdir?",a:"<strong>Çeşme'de donanma yakıldı.</strong> <strong>Esham senetleri</strong> (iç borçlanma) başlatıldı.",tip:"Donanma yaktı + Esham = iç borç"},
+{id:"x30",topic:"gerileme",q:"I. Abdülhamit'in ıslahatları nelerdir?",a:"Esham uygulandı, cülüs kaldırıldı, yeniçeri sayımı yapıldı, ulufe alım satımı yasaklandı. <strong>Mühendishane-i Bahri Hümayun</strong> açıldı.",tip:"Esham + Yeniçeri sayımı + Mühendishane-i Bahri"},
+{id:"x31",topic:"gerileme",q:"Baron de Todd ve Mühendishane-i Bahri Hümayun'un ilişkisi nedir?",a:"<strong>I. Abdülhamit</strong> döneminde açılan deniz mühendishanesidir. Dönemin ıslahatçısı <strong>Halil Hamit Paşa</strong>'dır.",tip:"Bahriyeli mühendishane"},
+{id:"x32",topic:"gerileme",q:"Nizam-ı Cedid ve İrad-ı Cedid nedir?",a:"<strong>Nizam-ı Cedid</strong>: 3. Selim'in kurduğu yeni ordu. <strong>İrad-ı Cedid</strong>: Bu ordunun hazinesi.",tip:"3. Selim dönemi"},
+{id:"x33",topic:"gerileme",q:"Mühendishane-i Berri Hümayun (KHO) hangi dönemde açıldı?",a:"<strong>3. Selim</strong> döneminde açıldı. Kara Harp Okulu'nun temelidir.",tip:"3. Selim = Kara mühendishanesi"},
+{id:"x34",topic:"gerileme",q:"3. Selim'in ıslahatları nelerdir?",a:"Matbaa-i Amire (devlet matbaası), Bostancı Tüfekçisi ve modern topçu ocağı kuruldu. Fransızca yabancı dil oldu. Şeyhülislam yetkisi kısıldı. ABD'den Cezayir ticareti için vergi alındı.",tip:"3. Selim = Matbaa + Topçu + Fransızca + Laik anlayış"},
+{id:"x35",topic:"gerileme",q:"Kalıcı elçilikler sistemi hangi padişah döneminde başladı?",a:"<strong>3. Selim</strong> döneminde kalıcı elçilikler uygulamaya konuldu.",tip:"3. Selim = Kalıcı elçilikler"},
+{id:"x36",topic:"gerileme",q:"Nizam-ı Cedid ordusunun ilk ve tek başarısı nedir?",a:"<strong>Cezzar Ahmet Paşa</strong> Mısır'da Napolyon'u yendi. Bu zaferle Fransa ile kadim dostluk bitti.",tip:"Cezzar Ahmet Paşa Napolyon'u yendi"},
+{id:"x37",topic:"gerileme",q:"3. Selim'i tahttan indiren isyan hangisidir?",a:"<strong>Kabakçı Mustafa İsyanı</strong> — Nizam-ı Cedid'in başarısından korkan yeniçeriler isyan etti.",tip:"Nizam-ı Cedid korkuttu, Kabakçı indirdi"},
+{id:"x38",topic:"gerileme",q:"3. Ahmed'i tahttan indiren isyan hangisidir?",a:"<strong>Patrona Halil İsyanı</strong>",tip:"Patrona Halil = 3. Ahmed'i indirdi"},
+{id:"x39",topic:"gerileme",q:"İsyanla gelip isyanla giden tek padişah kimdir?",a:"<strong>3. Ahmed</strong> — Edirne Vak'ası ile geldi, Patrona Halil İsyanı ile gitti.",tip:"3. Ahmed: Edirne Vak'ası geldi, Patrona Halil gitti"},
+{id:"x40",topic:"dagılma",q:"Yunanistan bağımsızlığını hangi antlaşmayla aldı?",a:"<strong>1829 Edirne Antlaşması</strong> ile Yunanistan bağımsızlığını kazandı.",tip:"Avrupa'nın atası Yunanistan = Edirne 1829"},
+{id:"x41",topic:"dagılma",q:"Sırbistan'ın bağımsızlık kazanma süreci nasıl gelişti?",a:"1812 Bükreş → <strong>Ayrıcalık</strong>, 1829 Edirne → <strong>Özerklik</strong>, 1878 Berlin → <strong>Bağımsız</strong>",tip:"Bükreş-Edirne-Berlin = Ayrıcalık-Özerk-Bağımsız"},
+{id:"x42",topic:"dagılma",q:"Mısır Sorunu nedir?",a:"Yunan isyanını bastıran <strong>Kavalalı Mehmet Ali Paşa</strong>'nın isyan ederek <strong>Suriye ve Girit'i</strong> istemesidir.",tip:"Kurtarıcı Mehmet Ali sonra isyan etti"},
+{id:"x43",topic:"dagılma",q:"Hünkar İskelesi Antlaşması nedir?",a:"Osmanlı ile Rusya arasında <strong>Boğazları</strong> konu alan antlaşmadır. Rusya'ya Boğazlar üzerinde özel haklar tanındı.",tip:"Boğazlar = Osmanlı-Rusya Hünkar İskelesi"},
+{id:"x44",topic:"dagılma",q:"Balta Limanı Ticaret Antlaşması (1838) nedir?",a:"Osmanlı ile İngiltere arasında imzalandı. İngiltere ve Avrupa ülkelerine <strong>mali, vergsel ve Boğaz geçişi konusunda kapitülasyon</strong> verildi.",tip:"1838 = Ekonomik kapitülasyon İngiltere'ye"},
+{id:"x45",topic:"dagılma",q:"Mısır sorununda Osmanlı kime başvurdu?",a:"'Denize düşen yılana sarılır' — Mısır sorununda <strong>Rusya'dan yardım</strong> istendi. Denge siyaseti.",tip:"Rusya'ya başvuru = denge siyaseti"},
+{id:"x46",topic:"dagılma",q:"1828-29 Osmanlı-Rus Savaşı ve Edirne Antlaşması sonuçları nelerdir?",a:"Sırbistan özerk + Eflak-Boğdan özerk + <strong>Yunan bağımsız</strong> oldu, Mora gitti. Edirne, Kars, Erzurum Rusya'ya bırakıldı.",tip:"2. Mahmut döneminde ağır kayıplar"},
+{id:"x47",topic:"dagılma",q:"Kuzey Afrika'da ilk işgal edilen toprak neresidir?",a:"<strong>Cezayir</strong> — Fransa tarafından 1830'da işgal edildi.",tip:"Cezayir + Fransa + 1830"},
+{id:"x48",topic:"dagılma",q:"Tanzimat ve Islahat Fermanları'nı ilan eden padişah kimdir?",a:"<strong>Sultan Abdülmecit</strong>",tip:"Abdülmecit = Tanzimat + Islahat"},
+{id:"x49",topic:"kuruluş",q:"Osmanlı Merkez Teşkilatı Divan-ı Hümayun'un sınıfları nelerdir?",a:"<strong>Seyfiye</strong> (Yönetim-Askerlik), <strong>İlmiye</strong> (Din-Eğitim-Hukuk), <strong>Kalemiye</strong> (Maliye-Yazışma)",tip:"S.İ.K. kodlaması"},
+{id:"x50",topic:"kuruluş",q:"Ekber ve Erşed sistemi nedir?",a:"<strong>I. Ahmet</strong> döneminde uygulanan veraset sistemi: en yaşlı ve en olgun hanedan üyesi tahta geçer.",tip:"1. Ahmet = En yaşlı-olgun tahta"},
+{id:"x51",topic:"kuruluş",q:"I. Murat döneminin veraset anlayışı neydi?",a:"<strong>Ülke padişah ve çocuklarınındır.</strong>",tip:"I. Murat = Padişah + çocukları"},
+{id:"x52",topic:"kuruluş",q:"Osman Bey ve Orhan Bey döneminde veraset anlayışı neydi?",a:"<strong>Ülke hanedanın ortak malıdır.</strong>",tip:"Osman + Orhan = Ortak mülk"},
+{id:"x53",topic:"kuruluş",q:"II. Mehmet (Fatih) döneminde veraset anlayışı neydi?",a:"<strong>Ülke padişahın malıdır.</strong> Nizam-ı âlem için kardeş katli helal sayıldı.",tip:"FSM = Ülke padişahın. Kardeş katli helal."},
+{id:"x54",topic:"kuruluş",q:"Yasakname ve Tevkiname nedir?",a:"<strong>Padişahın yasaklaması</strong> anlamına gelen belgeler.",tip:"Yasak ve yakalama emirleri"},
+{id:"x55",topic:"kuruluş",q:"Beratname nedir?",a:"<strong>Atama veya görevden alma belgesi.</strong>",tip:"Berat = Atama/görevden alma"},
+{id:"x56",topic:"kuruluş",q:"Amanname nedir?",a:"<strong>Himaye altına alma belgesi.</strong> Aman diyene kılıç gösterilmez.",tip:"Aman diyene kılıç yok"},
+{id:"x57",topic:"kuruluş",q:"Ahitname nedir?",a:"<strong>Padişahın halka verdiği söz.</strong> 'Ahdim olsun' anlamında.",tip:"Ahitname = Padişah sözü"},
+{id:"x58",topic:"kuruluş",q:"Sultan II. Mehmet'in kullandığı unvanlar nelerdir?",a:"<strong>Kayser-i Rum</strong> ve <strong>Fatih</strong>",tip:"Kayser-i Rum + Fatih"},
+{id:"x59",topic:"kuruluş",q:"Sancağa çıkan ilk ve son şehzade kimlerdir?",a:"<strong>İlk:</strong> I. Murat — <strong>Son:</strong> III. Mehmet",tip:"I. Murat ilk, III. Mehmet son"},
+{id:"x60",topic:"kuruluş",q:"Birun (Dış Saray) ne işe yarardı?",a:"<strong>Saray toplantıları yapılır, elçi kabul edilirdi.</strong>",tip:"Birun = Dışarıya açık alan"},
+{id:"x61",topic:"kuruluş",q:"Enderun (İç Saray) ne işe yarardı?",a:"<strong>Devşirmeler burada okurdu.</strong>",tip:"Enderun = Devşirme okulu"},
+{id:"x62",topic:"kuruluş",q:"Harem ne işe yarardı?",a:"<strong>Saray kadınlarının eğitim gördüğü yerdir.</strong>",tip:"Harem = Saray kadın eğitimi"},
+{id:"x63",topic:"kuruluş",q:"Seyfiye sınıfı kimlerden oluşur?",a:"<strong>Sadrazam, Vezir, Yeniçeri Ağası, Kaptan-ı Derya</strong>",tip:"Seyfiye = Askeri-yönetim"},
+{id:"x64",topic:"kuruluş",q:"İlmiye sınıfı kimlerden oluşur?",a:"<strong>Şeyhülislam, Kazasker</strong> — Devşirme bu sınıfa giremez.",tip:"İlmiye = Din-Hukuk. Devşirme giremez."},
+{id:"x65",topic:"kuruluş",q:"Kalemiye sınıfı kimlerden oluşur?",a:"<strong>Nişancı, Reisülküttab</strong> (Hariciye-Dışişleri Bakanı), <strong>Defterdar</strong> (Maliye)",tip:"Kalemiye = Yazı işleri"},
+{id:"x66",topic:"kuruluş",q:"Taşrada Divan nasıl yapılanırdı?",a:"<strong>Seyfiye:</strong> Beylerbeyi, Sancakbeyi, Tımarlı Sipahi. <strong>İlmiye:</strong> Kadı, Suhte, İmam. <strong>Kalemiye:</strong> Sadaret Kethüdası, Katip, Muhtesip.",tip:"Taşra divanı = Merkez divanın yansıması"},
+{id:"x67",topic:"kuruluş",q:"Kazasker kimdir ve görevi nedir?",a:"İlmiye sınıfında yer alır. Günümüz MEB ve Adalet Bakanı'nın işlevini görür. Kadı ve müderris atamalarını yapar. <strong>Kadının hükmünü yalnızca Kazasker bozabilir.</strong>",tip:"Kazasker = MEB + Adalet Bakanlığı"},
+{id:"x68",topic:"kuruluş",q:"Kubbealti Veziri'nin askeri görevi nedir?",a:"<strong>Serasker</strong> sıfatıyla orduya komutanlık yapar.",tip:"Kubbealtı Veziri = Serasker"},
+{id:"x69",topic:"kuruluş",q:"Veziriazam (Sadrazam)'ın askeri unvanı nedir?",a:"<strong>Serdar-ı Ekrem</strong> unvanıyla orduya komutanlık yapar.",tip:"Sadrazam = Serdar-ı Ekrem"},
+{id:"x70",topic:"kuruluş",q:"Defterdar kimdir?",a:"Günümüz <strong>Maliye Bakanı</strong>.",tip:"Defterdar = Maliye Bakanı"},
+{id:"x71",topic:"kuruluş",q:"Nişancı-Tuğraci'nin görevi nedir?",a:"<strong>Örfi hukuk uzmanı</strong>. Fermana tuğra koyar. Fethedilen arazi kayıtlarını Tımar Tahrir (Tapu) Defteri'ne kaydeder.",tip:"Nişancı = Tuğra + Örfi hukuk + Tapu"},
+{id:"x72",topic:"kuruluş",q:"Erkan-ı Erbaa nedir?",a:"Osmanlı toplumunu oluşturan 4 unsur: <strong>Ümera (asker), Ulema (din adamı), Esnaf, Köylüler</strong>",tip:"4 sınıf: Asker + Din + Esnaf + Köylü"},
+{id:"x73",topic:"ilk",q:"Altı Bölük Halkı nedir?",a:"<strong>Sipahlar, Silahtar</strong> ve <strong>Sağ-Sol Garipller, Sağ-Sol Ulufeciler</strong>",tip:"Kapıkulu süvarisi 6 bölük"},
+{id:"x74",topic:"ilk",q:"Sipahlar ve Silahtar'ın görevi nedir?",a:"<strong>Padişahın çadırını korur.</strong>",tip:"Çadır koruma"},
+{id:"x75",topic:"ilk",q:"Sağ Sol Garipller'in görevi nedir?",a:"<strong>Hazineyi korur.</strong>",tip:"Hazine koruma"},
+{id:"x76",topic:"kuruluş",q:"Ulufeciler'in görevi nedir?",a:"<strong>Padişahın sancağını korur.</strong>",tip:"Sancak koruma"},
+{id:"x77",topic:"kuruluş",q:"Akıncılar kimdir?",a:"Sınırda görev alan <strong>hafif atlı birlikler</strong>.",tip:"Sınır + Hafif atlı"},
+{id:"x78",topic:"kuruluş",q:"Azaplar kimdir?",a:"<strong>Bekâr erkeklerden oluşan öncü birlik.</strong>",tip:"Azap = Bekâr öncü birlik"},
+{id:"x79",topic:"kuruluş",q:"Deliler kimdir?",a:"Sınırlarda bulunur, <strong>en önde giderler.</strong>",tip:"Deliler = En önde giden sınır birlikleri"},
+{id:"x80",topic:"kuruluş",q:"Beşliler kimdir?",a:"Sınır boylarında <strong>kaleleri korurlar.</strong> Her 5 kişiden 1'i alınır.",tip:"5'te 1 = Beşliler"},
+{id:"x81",topic:"kuruluş",q:"Turnalar'ın görevi nedir?",a:"Savaş esnasında <strong>haberleşmeyi sağlarlar.</strong>",tip:"Turna = Haberleşme"},
+{id:"x82",topic:"kuruluş",q:"Derbentçiler'in görevi nedir?",a:"<strong>Köprü ve geçitleri korurlar.</strong>",tip:"Derbentçi = Köprü-geçit koruma"},
+{id:"x83",topic:"kuruluş",q:"Bağlı beylik askerleri kimlerdir?",a:"<strong>Motronos:</strong> Geçitleri korur. <strong>Cerahor:</strong> Silah taşıma işi. <strong>Voynuk:</strong> At bakıcısı.",tip:"Motronos + Cerahor + Voynuk"},
+{id:"x84",topic:"kuruluş",q:"Osmanlı donanmasının yakıldığı savaşlar hangileridir?",a:"<strong>İnebahtı</strong> Haçlı 1571 — <strong>Çeşme</strong> Rus 1770 — <strong>Navarin</strong> Rus+İng+Fr 1827 — <strong>Sinop</strong> Rus 1853",tip:"İÇNS = İnebahtı-Çeşme-Navarin-Sinop"},
+{id:"x85",topic:"kuruluş",q:"Dirlik toprakları nasıl sınıflandırılır?",a:"<strong>Has:</strong> Padişaha ait, geliri 100.000 akçe üstü. <strong>Zeamet:</strong> 20.000-100.000 akçe, Divan-ı Hümayun üyelerine. <strong>Tımar:</strong> 3.000-20.000 akçe.",tip:"Has + Zeamet + Tımar = 100K / 20K / 3K sınırı"},
+{id:"x86",topic:"kuruluş",q:"Çiftbozan vergisi nedir?",a:"Toprağı üst üste ekmeyenden alınan <strong>en ağır vergi</strong>.",tip:"Toprağı ekme = Çiftbozan cezası"},
+{id:"x87",topic:"kuruluş",q:"Mukataa ve İltizam nedir?",a:"Geliri doğrudan hazineye aktarılan toprak. <strong>İltizam usulüyle</strong> (mültezimlere ihale edilerek) toplanır.",tip:"Mukataa = Hazineye direkt. İltizamla toplanır."},
+{id:"x88",topic:"kuruluş",q:"Paşmaklık nedir?",a:"<strong>Saray kadınlarının masrafına</strong> ayrılan topraklardır.",tip:"Paşmaklık = Saray kadınları için"},
+{id:"x89",topic:"kuruluş",q:"Yurtluk nedir?",a:"Geliri <strong>akıncılara</strong> bırakılan topraklar.",tip:"Yurtluk = Akıncılara"},
+{id:"x90",topic:"kuruluş",q:"Ocaklık nedir?",a:"Geliri <strong>kale muhafızları ve tersaneye</strong> bırakılan toprak geliri.",tip:"Ocaklık = Kale + Tersane"},
+{id:"x91",topic:"kuruluş",q:"Mevat nedir?",a:"<strong>Çöl, ölü toprak</strong> demektir.",tip:"Mevat = Ölü toprak"},
+{id:"x92",topic:"kuruluş",q:"Arpalık nedir?",a:"Ek gelir olarak verilen, <strong>emekli maaşı</strong> niteliğindeki topraktır.",tip:"Arpalık = Osmanlı emekliliği"},
+{id:"x93",topic:"kuruluş",q:"Siyakat nedir?",a:"Mali kayıtların tutulduğu <strong>şifreli yazı</strong> sistemi.",tip:"Siyakat = Şifreli mali yazı"},
+{id:"x94",topic:"kuruluş",q:"Osmanlı klasik dönem ekonomisinin 3 ilkesi nelerdir?",a:"<strong>İaşecilik:</strong> Arz-talep dengesi, bol mal. <strong>Gelenekçilik:</strong> Mevcut düzenin korunması. <strong>Fiskalizm:</strong> Gelirlerin maksimum, giderlerin minimum tutulması.",tip:"İaşe + Gelenek + Fiskalizm"},
+{id:"x95",topic:"kuruluş",q:"Ağnam vergisi nedir?",a:"<strong>Küçükbaş hayvan vergisi.</strong> Şer'i vergi.",tip:"Ağnam = Küçükbaş hayvan vergisi"},
+{id:"x96",topic:"kuruluş",q:"Resmi Benak vergisi nedir?",a:"<strong>Evli olanlardan</strong> alınan vergi.",tip:"Benak = Evli vergisi"},
+{id:"x97",topic:"kuruluş",q:"Resmi Mücerred vergisi nedir?",a:"<strong>Bekârlardan</strong> alınan vergi.",tip:"Mücerred = Bekâr vergisi"},
+{id:"x98",topic:"kuruluş",q:"Avariz vergisi nedir?",a:"<strong>Olağanüstü hallerde</strong> alınan vergi. Yangın, deprem gibi durumlarda uygulanır.",tip:"Avariz = Olağanüstü hal vergisi"},
+{id:"x99",topic:"kuruluş",q:"Bac vergisi nedir?",a:"<strong>Çarşıda esnaftan</strong> alınan vergi.",tip:"Bac = Esnaf-çarşı vergisi"},
+{id:"x100",topic:"kuruluş",q:"İspençe vergisi nedir?",a:"<strong>Gayrimüslimlerden</strong> alınan toprak vergisi.",tip:"İspençe = Gayrimüslim toprak vergisi"},
+{id:"x101",topic:"kuruluş",q:"İlk Osmanlı bankası hangisidir?",a:"<strong>Bank-ı Dersaadet</strong> (İstanbul Bankası)",tip:"Bank-ı Dersaadet = İlk Osmanlı bankası"},
+{id:"x102",topic:"kuruluş",q:"İngiliz-Fransız ortaklığıyla açılan merkez bankası nedir?",a:"<strong>Bank-ı Osmanlı (Şahane)</strong>",tip:"İngiliz + Fransız = Bank-ı Osmanlı"},
+{id:"x103",topic:"kuruluş",q:"II. Abdülhamit'in kurduğu ve günümüzde varlığını sürdüren banka hangisidir?",a:"<strong>Ziraat Bankası</strong> — 1888'de kuruldu.",tip:"Ziraat Bankası 1888 = II. Abdülhamit"},
+{id:"x104",topic:"kuruluş",q:"Gedik nedir?",a:"<strong>Dükkan açma izni.</strong>",tip:"Gedik = Dükkan izni"},
+{id:"x105",topic:"kuruluş",q:"Narh kesme nedir?",a:"<strong>Taban ve tavan fiyat</strong> belirlenmesi.",tip:"Narh = Fiyat kontrolü"},
+{id:"x106",topic:"kuruluş",q:"Encümen-i Daniş nedir?",a:"<strong>Bilim akademisi</strong> ve müfredat kurumu.",tip:"Encümen-i Daniş = Bilim akademisi"},
+{id:"x107",topic:"kuruluş",q:"Darü'l-Bedayi nedir?",a:"<strong>1917'de kurulan tiyatro</strong> kurumu.",tip:"Darü'l-Bedayi = 1917 Tiyatro"},
+{id:"x108",topic:"kuruluş",q:"Darü'l-Elhan nedir?",a:"<strong>1917'de kurulan konservatuar.</strong>",tip:"Darü'l-Elhan = 1917 Konservatuar"},
+{id:"x109",topic:"kuruluş",q:"Himaye-i Etfal nedir?",a:"<strong>Çocuk Esirgeme Kurumu.</strong>",tip:"Himaye-i Etfal = Çocuk Esirgeme"},
+{id:"x110",topic:"kuruluş",q:"Beşik Uleması nedir?",a:"<strong>Alimin oğlu da alimdir</strong> anlayışı — ilmiye sınıfında babadan oğula geçen rütbe sistemi.",tip:"Beşik Uleması = İlmiyede irtibat"},
+{id:"x111",topic:"kuruluş",q:"Osmanlı'nın ilk müderrisi kimdir?",a:"<strong>Davud-i Kayseri</strong>",tip:"İlk müderris = Davud-i Kayseri"},
+{id:"x112",topic:"kuruluş",q:"Sahn-ı Seman Medreseleri nedir?",a:"<strong>Fatih'in İstanbul'da açtığı üniversiteler.</strong>",tip:"Sahn-ı Seman = Fatih'in üniversiteleri"},
+{id:"x113",topic:"kuruluş",q:"Ali Kuşçu kimdir?",a:"<strong>Matematik ve astronomi</strong> bilgini. Risaletü'l-Fethiye eserini FSM'nin isteğiyle yazdı.",tip:"Ali Kuşçu = Matematik + Astronomi. FSM isteği."},
+{id:"x114",topic:"kuruluş",q:"Piri Reis'in eserleri nelerdir?",a:"<strong>Kitab-ı Bahriye</strong> ve dünyaya ait ilk haritalar. Amerika'ya 'Diyar-ı Antilla' dedi.",tip:"Piri Reis = Kitab-ı Bahriye + Diyar-ı Antilla"},
+{id:"x115",topic:"kuruluş",q:"Seydi Ali Reis'in eseri nedir?",a:"<strong>Mirâtü'l-Memâlik</strong> — 'Memleketlerin Aynası'",tip:"Seydi Ali Reis = Memleketlerin Aynası"},
+{id:"x116",topic:"kuruluş",q:"Takiyüddin Mehmet kimdir?",a:"<strong>İlk rasathaneyi</strong> kuran bilim insanı.",tip:"Takiyüddin = İlk rasathane"},
+{id:"x117",topic:"kuruluş",q:"Matrakçı Nasuh kimdir?",a:"<strong>Minyatür, coğrafya ve matematik</strong> alanlarında uzman. Matrak oyununu icat etti. Kanuni döneminde yaşadı.",tip:"Matrakçı = Minyatür + Coğrafya + Matrak oyunu"},
+{id:"x118",topic:"kuruluş",q:"Katip Çelebi'nin eserleri nelerdir?",a:"<strong>Cihannüma</strong> ve <strong>Keşfü'z-Zünun</strong>. Hacı Kalfa lakabıyla da bilinir.",tip:"Katip Çelebi = Cihannüma + Keşfü'z-Zünun"},
+{id:"x119",topic:"kuruluş",q:"Lagari Hasan Çelebi kimdir?",a:"<strong>Roket ile uçtuğu</strong> kayıtlara geçen Osmanlı mucidi.",tip:"Lagari = Roket ile uçtu"},
+{id:"x120",topic:"kuruluş",q:"Ahmet Cevdet Paşa'nın eserleri nelerdir?",a:"<strong>Mecelle</strong> (Osmanlı medeni kanunu), <strong>Tezâkir</strong> ve <strong>Kısas-ı Enbiya</strong>.",tip:"Cevdet Paşa = Mecelle + Tezakir"},
+{id:"x121",topic:"kuruluş",q:"Akşemseddin kimdir?",a:"<strong>Fatih'in hocası</strong> ve mikrobiyolojinin babası olarak kabul edilir.",tip:"Akşemseddin = Fatih'in hocası + Mikrobiyoloji"},
+{id:"x122",topic:"kuruluş",q:"Vakayinüvis nedir? İlk ve son vakayinüvis kimdir?",a:"Resmi Osmanlı tarihçisi demektir. <strong>İlk:</strong> Naima — <strong>Son:</strong> Abdurrahman Şeref",tip:"İlk = Naima, Son = Abdurrahman Şeref"},
+{id:"x123",topic:"kuruluş",q:"Mevlit (Vesiletü'n-Necat) kimin eseridir?",a:"<strong>Süleyman Çelebi</strong>",tip:"Mevlit = Süleyman Çelebi"},
+{id:"x124",topic:"kuruluş",q:"Takvim-i Vekayi nedir?",a:"<strong>İlk resmi gazete.</strong> II. Mahmut döneminde çıkarıldı.",tip:"Takvim-i Vekayi = İlk resmi gazete, II. Mahmut"},
+{id:"x125",topic:"kuruluş",q:"Ceride-i Havadis nedir?",a:"<strong>Yarı resmi gazete.</strong>",tip:"Ceride-i Havadis = Yarı resmi"},
+{id:"x126",topic:"kuruluş",q:"Tercüman-ı Ahval nedir?",a:"<strong>İlk özel gazete.</strong>",tip:"Tercüman-ı Ahval = İlk özel gazete"},
+{id:"x127",topic:"kuruluş",q:"Ayine-i Vatan nedir?",a:"<strong>İlk resimli gazetedir.</strong>",tip:"Ayine-i Vatan = İlk resimli gazete"},
+{id:"x128",topic:"kuruluş",q:"Mirat nedir?",a:"<strong>İlk resmi dergidir.</strong>",tip:"Mirat = İlk resmi dergi"},
+{id:"x129",topic:"kuruluş",q:"Diyojen nedir?",a:"<strong>İlk mizah dergisi.</strong> Teodor Kasap tarafından çıkarıldı.",tip:"Diyojen = İlk mizah dergisi. Teodor Kasap."},
+{id:"x130",topic:"kuruluş",q:"Şükufezar nedir?",a:"<strong>İlk Türk Müslüman kadın dergisidir.</strong>",tip:"Şükufezar = İlk Müslüman Türk kadın dergisi"},
+{id:"x131",topic:"kuruluş",q:"Fatma Aliye kimdir?",a:"Ahmet Cevdet Paşa'nın kızı. <strong>Muhaderat-ı Nisvan</strong> eserinin sahibi. 50 TL'nin üzerindedir.",tip:"Fatma Aliye = Cevdet Paşa'nın kızı + 50 TL"},
+{id:"x132",topic:"kuruluş",q:"Hat sanatı nedir?",a:"<strong>Güzel yazı sanatı.</strong>",tip:"Hat = Güzel yazı"},
+{id:"x133",topic:"kuruluş",q:"Tezhip sanatı nedir?",a:"<strong>Süsleme sanatı.</strong>",tip:"Tezhip = Süsleme"},
+{id:"x134",topic:"kuruluş",q:"Vitray/Sırça sanatı nedir?",a:"<strong>Cam sanatlarıdır.</strong> Çeşmibülbül örnek gösterilebilir.",tip:"Vitray = Cam sanatı"},
+{id:"x135",topic:"kuruluş",q:"Neccar nedir?",a:"<strong>Ahşap işlemeciliği</strong> sanatı.",tip:"Neccar = Ahşap işleme"},
+{id:"x136",topic:"kuruluş",q:"Ebru nedir?",a:"<strong>Su üzerine resim yapma sanatı.</strong>",tip:"Ebru = Su üzeri resim"},
+{id:"x137",topic:"kuruluş",q:"Osman Hamdi Bey kimdir?",a:"Osmanlı'da <strong>müzeciliğin babası.</strong> Sanayi-i Nefise Mektebi'ni kurdu (günümüz Mimar Sinan Üni.). Eserleri: Kaplumbağa Terbiyecisi, Kuran Okuyan Kız, Cami Önü.",tip:"Osman Hamdi = Müzecilik + Kaplumbağa Terbiyecisi"},
+{id:"x138",topic:"kuruluş",q:"Mimar Hayrettin'in eseri nedir?",a:"<strong>Mostar Köprüsü</strong>",tip:"Hayrettin = Mostar Köprüsü"},
+{id:"x139",topic:"kuruluş",q:"Anıtkabir'i tasarlayan mimarlar kimlerdir?",a:"<strong>Emin Onat ve Orhan Arda</strong>",tip:"Anıtkabir = Emin Onat + Orhan Arda"},
+{id:"x140",topic:"kuruluş",q:"Mimar Sinan'ın eserleri hangi sırayla sınıflandırılır?",a:"<strong>Çıraklık:</strong> Şehzade Camii — <strong>Kalfalık:</strong> Süleymaniye Camii — <strong>Ustalık:</strong> Selimiye Camii",tip:"Şehzade-Süleymaniye-Selimiye = Çırak-Kalfa-Usta"},
+{id:"x141",topic:"kuruluş",q:"Bedesten nedir?",a:"<strong>Üstü kapalı pazar yeri.</strong> Her çeşit malzemenin satıldığı AVM niteliğindedir.",tip:"Bedesten = Kapalı pazar, her şey var"},
+{id:"x142",topic:"kuruluş",q:"Arasta nedir?",a:"<strong>Tek çeşit ürünlerin</strong> satıldığı pazar yeri.",tip:"Arasta = Tek çeşit ürün"},
+{id:"x143",topic:"kuruluş",q:"Kapan nedir?",a:"<strong>Tek cins mal satılan yer.</strong> Örnek: Un Kapanı.",tip:"Kapan = Tek cins. Un Kapanı örnek."},
+{id:"x144",topic:"kuruluş",q:"Ases kimdir?",a:"<strong>Bekçi.</strong> Gece güvenliğini sağlar.",tip:"Ases = Gece bekçisi"},
+{id:"x145",topic:"kuruluş",q:"Şehremini kimdir?",a:"<strong>Belediye başkanı.</strong>",tip:"Şehremini = Belediye başkanı"},
+{id:"x146",topic:"kuruluş",q:"Zimem nedir?",a:"<strong>Borç defteri.</strong>",tip:"Zimem = Borç defteri"},
+{id:"x147",topic:"ilk",q:"Tekaütlük nedir?",a:"<strong>Osmanlı emeklilik sistemi.</strong>",tip:"Tekaütlük = Osmanlı emekliliği"},
+{id:"x148",topic:"ilk",q:"Esame nedir?",a:"<strong>Kapıkulu askerlerinin kaydının tutulduğu defter.</strong>",tip:"Esame = Kapıkulu kayıt defteri"},
+{id:"x149",topic:"dagılma",q:"Derviş Vahdet kim midir?",a:"<strong>Volkan Gazetesi</strong> başyazarıdır. 31 Mart Ayaklanması'nda idam edildi.",tip:"Volkan Gazetesi + 31 Mart idam"},
+{id:"x150",topic:"kuruluş",q:"Ahmet Karahisari kimdir?",a:"Kanuni'nin isteğiyle <strong>el yazması Kuran</strong> yazmıştır.",tip:"Karahisari = Kanuni'ye el yazması Kuran"},
+{id:"x151",topic:"kuruluş",q:"Şeyh Hamdullah kimdir?",a:"<strong>Kubbetü'l-Hattat</strong> — Hattatlığın piri olarak bilinir.",tip:"Şeyh Hamdullah = Hattatlığın piri"},
+{id:"x152",topic:"kuruluş",q:"Nakkaş Osman kimdir?",a:"<strong>Şehnâme-i Hümayun</strong> eseri ile III. Murat'a kadar sultan portreleri çizdi.",tip:"Nakkaş Osman = Sultan portreleri"},
+{id:"x153",topic:"kuruluş",q:"Medresetü'l-Kudat nedir?",a:"<strong>Kadı yetiştiren medrese.</strong>",tip:"Kudat = Kadı yetiştiren"},
+{id:"x154",topic:"kuruluş",q:"Medresetü'l-Vaiz nedir?",a:"<strong>Vaiz yetiştiren medrese.</strong>",tip:"Vaiz = Vaiz yetiştiren"},
+{id:"x155",topic:"kuruluş",q:"Fütüvvet nedir?",a:"<strong>Abbasilerdeki lonca-ahilik</strong> organizasyonu.",tip:"Fütüvvet = Abbasi loncaları"},
+{id:"x156",topic:"kuruluş",q:"Mücerrebname kimin eseridir?",a:"<strong>Sabuncuoğlu Şerafettin</strong>",tip:"Mücerrebname = Sabuncuoğlu Şerafettin"},
+{id:"x157",topic:"kuruluş",q:"Yurtluk-Ocaklık'ın çifte işlevi nedir?",a:"Hem sınırları koruyanlarla hem de bir bölgenin Osmanlı'ya katılmasında etkili olan mahalli beylere verilen topraklardır.",tip:"Sınır koruma + Katılımda etki = Yurtluk-Ocaklık"},
+{id:"x158",topic:"kuruluş",q:"İlk Türk kadın ressam kimdir?",a:"<strong>Mihri Müşfik</strong>",tip:"Mihri Müşfik = İlk Türk kadın ressam"},
+{id:"x159",topic:"kuruluş",q:"Hilye nedir?",a:"<strong>Yazi süsleme sanatı.</strong> Hz. Peygamber'in özelliklerini anlatan süslü hatlardır.",tip:"Hilye = Yazı + Süsleme sanatı"},
+{id:"x160",topic:"kuruluş",q:"Tereke Defteri nedir?",a:"Kadi sicilleri içinde, Kassam adlı görevlinin kişisel bilgileri kaydettiği defterlerdir.",tip:"Tereke Defteri = Kadi sicilleri içinde"},
+{id:"x161",topic:"kuruluş",q:"Gazavatname nedir?",a:"<strong>Gaza, cihad ve fetihlerin anlatıldığı eserlerin</strong> genel adıdır.",tip:"Gazavatname = Fetih anlatıları"},
+{id:"x162",topic:"kuruluş",q:"Hatt-ı Hümayun nedir?",a:"<strong>Padişah tarafından bizzat yazılmış emir.</strong>",tip:"Hatt-ı Hümayun = Padişah el yazısıyla"},
+{id:"x163",topic:"kuruluş",q:"Hal Fetvası nedir?",a:"Padişahın tahttan indirilmesine <strong>meşruiyet kazandıran belge.</strong>",tip:"Hal Fetvası = Taht indirme meşruiyeti"},
+{id:"x164",topic:"kuruluş",q:"Surre Alayı nedir?",a:"Seyyid-Şeriflere ve hac güzergahındaki halka gönderilen hediyeleri dağıtan <strong>teşkilat.</strong>",tip:"Surre Alayı = Hac hediyesi teşkilatı"},
+{id:"x165",topic:"kurtulus",q:"18 Mart Kahramanı olarak anılan komutan kimdir?",a:"<strong>Cevat Çobanlı Paşa</strong> — 18 Mart Çanakkale Deniz Zaferi'nin kahramanıdır.",tip:"18 Mart = Cevat Çobanlı Paşa"},
+{id:"x166",topic:"kuruluş",q:"Kısas-ı Enbiya ve Mecelle Medeni Kanun'un yazarı kimdir?",a:"<strong>Ahmet Cevdet Paşa</strong>",tip:"Cevdet Paşa = Mecelle + Kısas-ı Enbiya"}
+];
+
+// ═══════════════════════════════════════════════════════════
+// INDEXEDDB STORAGE
+// ═══════════════════════════════════════════════════════════
+var DB_NAME = 'kpss_db', DB_VER = 1, db = null;
+var STORES = {CARDS:'custom_cards', STATS:'stats', WRONG:'wrong_pool', HISTORY:'review_history'};
+
+function initDB() {
+  return new Promise((resolve, reject) => {
+    var req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = function(e) {
+      var d = e.target.result;
+      if (!d.objectStoreNames.contains(STORES.CARDS)) d.createObjectStore(STORES.CARDS, {keyPath:'id'});
+      if (!d.objectStoreNames.contains(STORES.STATS)) d.createObjectStore(STORES.STATS, {keyPath:'id'});
+      if (!d.objectStoreNames.contains(STORES.WRONG)) d.createObjectStore(STORES.WRONG, {keyPath:'id'});
+      if (!d.objectStoreNames.contains(STORES.HISTORY)) { var hs = d.createObjectStore(STORES.HISTORY, {keyPath:'id', autoIncrement:true}); hs.createIndex('cardId','cardId'); }
+    };
+    req.onsuccess = e => { db = e.target.result; resolve(db); };
+    req.onerror = e => { console.error('DB Error:', e); resolve(null); };
+  });
+}
+
+function dbAll(store) {
+  return new Promise(resolve => {
+    if (!db) return resolve([]);
+    var tx = db.transaction(store,'readonly');
+    var req = tx.objectStore(store).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => resolve([]);
+  });
+}
+function dbPut(store, obj) {
+  return new Promise(resolve => {
+    if (!db) return resolve();
+    var tx = db.transaction(store,'readwrite');
+    tx.objectStore(store).put(obj);
+    tx.oncomplete = resolve;
+    tx.onerror = resolve;
+  });
+}
+function dbDelete(store, key) {
+  return new Promise(resolve => {
+    if (!db) return resolve();
+    var tx = db.transaction(store,'readwrite');
+    tx.objectStore(store).delete(key);
+    tx.oncomplete = resolve;
+    tx.onerror = resolve;
+  });
+}
+function dbClear(store) {
+  return new Promise(resolve => {
+    if (!db) return resolve();
+    var tx = db.transaction(store,'readwrite');
+    tx.objectStore(store).clear();
+    tx.oncomplete = resolve;
+    tx.onerror = resolve;
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+var allCards = [...DEFAULT_CARDS];
+var customCards = [];
+var wrongPool = {}; // cardId -> {card, addedAt, count}
+var statsMap = {}; // cardId -> {correct, wrong}
+var currentPage = 'home';
+var examQueue = [], examWrong = [], examTotal = 0, examCorrect = 0;
+var examMode = 'exam'; // 'exam' | 'error' | 'topic'
+var topicQueue = [], topicIndex = 0;
+var selectedTopic = null;
+var examCount = 20;
+
+// ═══════════════════════════════════════════════════════════
+// DATA LOADING
+// ═══════════════════════════════════════════════════════════
+async function loadData() {
+  customCards = await dbAll(STORES.CARDS);
+  var wp = await dbAll(STORES.WRONG);
+  wrongPool = {};
+  wp.forEach(w => wrongPool[w.id] = w);
+  var stats = await dbAll(STORES.STATS);
+  statsMap = {};
+  stats.forEach(s => statsMap[s.id] = s);
+  allCards = [...DEFAULT_CARDS, ...customCards];
+  updateHataBadge();
+}
+
+async function saveCard(card) {
+  await dbPut(STORES.CARDS, card);
+}
+async function addToWrongPool(card) {
+  if (!wrongPool[card.id]) {
+    wrongPool[card.id] = {id:card.id, card, addedAt:Date.now(), count:1};
+  } else {
+    wrongPool[card.id].count++;
+  }
+  await dbPut(STORES.WRONG, wrongPool[card.id]);
+  updateHataBadge();
+}
+async function removeFromWrongPool(cardId) {
+  delete wrongPool[cardId];
+  await dbDelete(STORES.WRONG, cardId);
+  updateHataBadge();
+}
+async function recordStat(cardId, isCorrect) {
+  if (!statsMap[cardId]) statsMap[cardId] = {id:cardId, correct:0, wrong:0};
+  if (isCorrect) statsMap[cardId].correct++; else statsMap[cardId].wrong++;
+  await dbPut(STORES.STATS, statsMap[cardId]);
+}
+
+function updateHataBadge() {
+  var count = Object.keys(wrongPool).length;
+  var badge = document.getElementById('hata-badge');
+  if (badge) { badge.textContent = count; badge.style.display = count > 0 ? 'block' : 'none'; }
+}
+
+// ═══════════════════════════════════════════════════════════
+// YARDIMCI
+// ═══════════════════════════════════════════════════════════
+function shuffle(arr) {
+  var a = [...arr];
+  for (var i=a.length-1; i>0; i--) { var j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function showToast(msg, type='') {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast', 2500);
+}
+function simpleHash(str) {
+  var h = 0;
+  for (var i=0; i<str.length; i++) { h = ((h<<5)-h)+str.charCodeAt(i); h|=0; }
+  return Math.abs(h).toString(16);
+}
+function setTopBar(title, sub, showBack, actions='') {
+  document.getElementById('topbar-title').textContent = title;
+  document.getElementById('topbar-sub').textContent = sub;
+  document.getElementById('topbar-back').style.display = showBack ? 'block' : 'none';
+  document.getElementById('topbar-actions').innerHTML = actions;
+}
+function setBnav(id) {
+  document.querySelectorAll('.bnav-item').forEach(n => n.classList.remove('active'));
+  var el = document.getElementById(id);
+  if (el) el.classList.add('active');
+}
+function goBack() {
+  showPage('home');
+}
+function openModal(html) {
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+function closeModalIfOutside(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+// ═══════════════════════════════════════════════════════════
+// SAYFA YÖNLENDİRME
+// ═══════════════════════════════════════════════════════════
+function showPage(page, extra) {
+  currentPage = page;
+  var ca = document.getElementById('content-area');
+  ca.scrollTop = 0;
+  closeModal();
+  switch(page) {
+    case 'home':       setBnav('bn-home');       renderHome(); break;
+    case 'sinav':      setBnav('bn-sinav');       renderSinavSetup(); break;
+    case 'hata':       setBnav('bn-hata');        renderHataHavuzu(); break;
+    case 'istatistik': setBnav('bn-istatistik');  renderIstatistik(); break;
+    case 'ayarlar':    setBnav('bn-ayarlar');     renderAyarlar(); break;
+    case 'topic':      setBnav('bn-home');        startTopicStudy(extra); break;
+    case 'ekle':       setBnav('bn-home');        renderEkle(); break;
+    case 'exam-run':   renderExamRun(); break;
+    case 'topic-run':  renderTopicRun(); break;
+    case 'error-run':  renderErrorRun(); break;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// HOME
+// ═══════════════════════════════════════════════════════════
+function renderHome() {
+  setTopBar('KPSS Tarih', allCards.length + ' kart mevcut', false,
+    `<button class="icon-btn" onclick="showPage('ekle')">＋</button>`);
+  var ca = document.getElementById('content-area');
+  var wrongCount = Object.keys(wrongPool).length;
+  var totalCorrect = Object.values(statsMap).reduce((s,v) => s+v.correct, 0);
+  var totalWrong = Object.values(statsMap).reduce((s,v) => s+v.wrong, 0);
+  var totalAnswered = totalCorrect + totalWrong;
+  var rate = totalAnswered > 0 ? Math.round(totalCorrect/totalAnswered*100) : 0;
+  
+  var html = '';
+  if (wrongCount > 0) {
+    html += `<div class="error-pool-card">
+      <div class="error-pool-info">
+        <div class="error-count">${wrongCount}</div>
+        <div class="error-label">YANLIŞ KART</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:4px;">Hata havuzunda bekliyor</div>
+      </div>
+      <button class="start-error-btn" onclick="startErrorMode()">🔥 Tekrar Et</button>
+    </div>`;
+  }
+  html += `<div class="quick-actions">
+    <div class="qa-btn accent" onclick="startFullExam()">
+      <span class="qa-icon">🎯</span>
+      <div><div class="qa-text">Sınav Modu</div><div class="qa-sub">Rastgele ${examCount} kart</div></div>
+    </div>
+    <div class="qa-btn" onclick="showPage('istatistik')">
+      <span class="qa-icon">📊</span>
+      <div><div class="qa-text">İstatistik</div><div class="qa-sub">${totalAnswered > 0 ? rate+'% başarı' : 'Henüz çalışılmadı'}</div></div>
+    </div>
+  </div>`;
+  html += `<div class="section-title" style="margin-top:4px;">Konular</div>`;
+  html += `<div class="topic-grid">`;
+  Object.keys(TOPICS).forEach(t => {
+    var cnt = allCards.filter(c => c.topic === t).length;
+    var ts = Object.values(statsMap).filter(s => allCards.find(c => c.id === s.id && c.topic === t));
+    var tc = ts.reduce((a,v) => a+v.correct, 0);
+    var tw = ts.reduce((a,v) => a+v.wrong, 0);
+    var ta = tc+tw;
+    var tr = ta > 0 ? Math.round(tc/ta*100) : 0;
+    html += `<div class="topic-card" onclick="showPage('topic','${t}')">
+      <div class="topic-icon">${TOPICS[t].icon}</div>
+      <div class="topic-name">${TOPICS[t].label}</div>
+      <div class="topic-count">${cnt} kart${ta > 0 ? ' · %'+tr : ''}</div>
+      <div class="topic-bar"><div class="topic-bar-fill" style="width:${tr}%"></div></div>
+    </div>`;
+  });
+  html += `</div>`;
+  ca.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════════
+// SINAV MODU SETUP
+// ═══════════════════════════════════════════════════════════
+function renderSinavSetup() {
+  setTopBar('Sınav Modu', 'Ayarları seç ve başla', true);
+  var ca = document.getElementById('content-area');
+  var topicOptions = `<option value="all">Tüm Konular (${allCards.length} kart)</option>`;
+  Object.keys(TOPICS).forEach(t => {
+    var cnt = allCards.filter(c => c.topic === t).length;
+    topicOptions += `<option value="${t}">${TOPICS[t].icon} ${TOPICS[t].label} (${cnt})</option>`;
+  });
+  ca.innerHTML = `
+    <div class="form-section">
+      <h3>Sınav Ayarları</h3>
+      <p>Konu ve kart sayısını seçip sınava başla</p>
+      <label class="form-label">Konu Filtresi</label>
+      <select id="exam-topic" class="form-input">${topicOptions}</select>
+      <label class="form-label">Kart Sayısı</label>
+      <div class="count-selector">
+        ${[10,20,30,50].map(n => `<div class="count-btn${n==examCount?' active':''}" onclick="setExamCount(${n})">${n}</div>`).join('')}
+      </div>
+      <label class="form-label">Mod</label>
+      <div class="count-selector" style="flex-wrap:wrap;">
+        <div class="count-btn active" id="mode-normal" onclick="toggleMode('normal')">🎯 Normal</div>
+        <div class="count-btn" id="mode-flip" onclick="toggleMode('flip')">🔀 Ters Yüz</div>
+        <div class="count-btn" id="mode-random" onclick="toggleMode('random')">🎲 Karışık</div>
+      </div>
+      <button class="form-btn primary" onclick="startExamFromSetup()">🚀 Sınava Başla</button>
+    </div>`;
+}
+
+var examModeType = 'normal';
+function toggleMode(m) {
+  examModeType = m;
+  ['normal','flip','random'].forEach(id => {
+    var el = document.getElementById('mode-'+id);
+    if(el) el.classList.toggle('active', id === m);
+  });
+}
+function setExamCount(n) {
+  examCount = n;
+  document.querySelectorAll('.count-btn').forEach(b => {
+    if (!b.id) b.classList.toggle('active', b.textContent == n);
+  });
+}
+function startExamFromSetup() {
+  var topic = document.getElementById('exam-topic').value;
+  var pool = topic === 'all' ? [...allCards] : allCards.filter(c => c.topic === topic);
+  if (pool.length === 0) { showToast('Bu konuda kart yok!', 'error'); return; }
+  examQueue = shuffle(pool).slice(0, Math.min(examCount, pool.length));
+  examWrong = []; examTotal = examQueue.length; examCorrect = 0;
+  examMode = 'exam';
+  showPage('exam-run');
+}
+function startFullExam() {
+  examQueue = shuffle([...allCards]).slice(0, Math.min(examCount, allCards.length));
+  examWrong = []; examTotal = examQueue.length; examCorrect = 0;
+  examMode = 'exam';
+  showPage('exam-run');
+}
+function startErrorMode() {
+  var pool = Object.values(wrongPool).map(w => w.card).filter(Boolean);
+  if (pool.length === 0) { showToast('Hata havuzu boş!', ''); return; }
+  examQueue = shuffle(pool).slice(0, 10);
+  examWrong = []; examTotal = examQueue.length; examCorrect = 0;
+  examMode = 'error';
+  showPage('exam-run');
+}
+function startTopicStudy(topicId) {
+  selectedTopic = topicId;
+  topicQueue = shuffle(allCards.filter(c => c.topic === topicId));
+  topicIndex = 0;
+  if (topicQueue.length === 0) {
+    showPage('home'); showToast('Bu konuda kart yok!', 'error'); return;
+  }
+  setTopBar(TOPICS[topicId].label, topicQueue.length + ' kart · Kaydır', true);
+  examMode = 'topic';
+  showPage('topic-run');
+}
+
+// ═══════════════════════════════════════════════════════════
+// SINAV ÇALIŞMA KARTI RENDER
+// ═══════════════════════════════════════════════════════════
+var currentFlipped = false;
+var examFaceMode = 'front'; // front = soru önde, back = cevap önde
+
+function renderExamRun() {
+  var isErrorMode = examMode === 'error';
+  var title = isErrorMode ? 'Hata Tekrarı' : 'Sınav Modu';
+  var sub = examMode === 'exam' ? `${examTotal} Kart · Sola ✅ Sağa ❌` : isErrorMode ? 'Yanlış kartlar' : '';
+  setTopBar(title, sub, true);
+  if (examQueue.length === 0 && examWrong.length === 0) {
+    renderExamResult(); return;
+  }
+  if (examQueue.length === 0) {
+    examQueue = [...examWrong]; examWrong = []; examTotal = examQueue.length; examCorrect = 0;
+    showToast('Yanlış kartları tekrar ediyorsun!', '');
+  }
+  var card = examQueue[0];
+  var done = examTotal - examQueue.length;
+  var pct = Math.round(done / examTotal * 100);
+  var tagLabel = (TOPICS[card.topic] ? TOPICS[card.topic].label : 'Genel').toUpperCase();
+  
+  var showBack = examModeType === 'flip' || (examModeType === 'random' && Math.random() > 0.5);
+  examFaceMode = showBack ? 'back' : 'front';
+  currentFlipped = showBack;
+
+  var ca = document.getElementById('content-area');
+  ca.innerHTML = `
+    <div class="progress-wrap">
+      <div class="exam-status">
+        <span>Kart ${done+1}/${examTotal}</span>
+        <span>✅ ${examCorrect} &nbsp;|&nbsp; ❌ ${examWrong.length}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+    ${showBack ? `<div class="face-badge"><div class="face-dot"></div> Cevap yüzünden başlıyor</div>` : ''}
+    <div class="exam-container">
+      <div class="flip-card-wrapper${showBack?' flipped':''}" id="exam-card" onclick="flipCard('exam-card')">
+        <div class="flip-card-inner">
+          <div class="flip-face flip-front">
+            <div class="c-tag">${tagLabel}</div>
+            <div class="c-q">${card.q}</div>
+            <div class="c-hint">Dokun → çevir</div>
+          </div>
+          <div class="flip-face flip-back">
+            <div class="c-tag back">CEVAP</div>
+            <div class="c-a">${card.a}</div>
+            ${card.tip ? `<div class="c-tip">💡 ${card.tip}</div>` : ''}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="answer-btns">
+      <button class="ans-btn wrong" onclick="examAnswer(false)">❌ Yanlış</button>
+      <button class="ans-btn correct" onclick="examAnswer(true)">✅ Doğru</button>
+    </div>
+    <p style="text-align:center;font-size:11px;color:var(--text3);margin-top:12px;font-family:'JetBrains Mono',monospace;">← Sola kaydır: Doğru &nbsp;|&nbsp; Sağa kaydır: Yanlış →</p>`;
+  initSwipe('exam-card', 'exam');
+}
+
+function renderTopicRun() {
+  var card = topicQueue[topicIndex];
+  var pct = ((topicIndex+1) / topicQueue.length) * 100;
+  var tagLabel = (TOPICS[card.topic] ? TOPICS[card.topic].label : 'Genel').toUpperCase();
+  setTopBar(TOPICS[card.topic]?.label || 'Konu', topicQueue.length + ' kart', true);
+  var ca = document.getElementById('content-area');
+  ca.innerHTML = `
+    <div class="progress-wrap">
+      <div class="exam-status">
+        <span>Kart ${topicIndex+1}/${topicQueue.length}</span>
+        <span style="font-size:10px;">${TOPICS[card.topic]?.icon||''} ${TOPICS[card.topic]?.label||''}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="exam-container">
+      <div class="flip-card-wrapper" id="topic-card" onclick="flipCard('topic-card')">
+        <div class="flip-card-inner">
+          <div class="flip-face flip-front">
+            <div class="c-tag">${tagLabel}</div>
+            <div class="c-q">${card.q}</div>
+            <div class="c-hint">Dokun → çevir &nbsp; · &nbsp; Kaydır → sonraki</div>
+          </div>
+          <div class="flip-face flip-back">
+            <div class="c-tag back">CEVAP</div>
+            <div class="c-a">${card.a}</div>
+            ${card.tip ? `<div class="c-tip">💡 ${card.tip}</div>` : ''}
+          </div>
+        </div>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:11px;color:var(--text3);margin-top:14px;font-family:'JetBrains Mono',monospace;">← Sonraki &nbsp;|&nbsp; Önceki →</p>`;
+  initSwipe('topic-card', 'topic');
+}
+
+function renderErrorRun() { renderExamRun(); }
+
+function flipCard(id) {
+  var el = document.getElementById(id);
+  if (el) el.classList.toggle('flipped');
+}
+
+async function examAnswer(isCorrect) {
+  var card = examQueue.shift();
+  if (isCorrect) {
+    examCorrect++;
+    await recordStat(card.id, true);
+    if (examMode === 'error') await removeFromWrongPool(card.id);
+  } else {
+    await recordStat(card.id, false);
+    if (examMode === 'exam' || examMode === 'error') {
+      examWrong.push(card);
+      await addToWrongPool(card);
+    }
+  }
+  renderExamRun();
+}
+
+function renderExamResult() {
+  var ca = document.getElementById('content-area');
+  var wrongCnt = Object.keys(wrongPool).length;
+  ca.innerHTML = `<div class="result-screen">
+    <div class="result-emoji">${examCorrect === examTotal ? '🏆' : examCorrect > examTotal*0.7 ? '🎉' : '📖'}</div>
+    <div class="result-title">${examCorrect === examTotal ? 'Mükemmel!' : examCorrect > examTotal*0.7 ? 'Harika!' : 'Devam Et!'}</div>
+    <div class="result-sub">Bu turda ${examTotal} kartı tamamladın.</div>
+    <div class="result-stats">
+      <div class="result-stat"><div class="result-stat-n g">${examCorrect}</div><div class="result-stat-l">DOĞRU</div></div>
+      <div class="result-stat"><div class="result-stat-n r">${examTotal - examCorrect}</div><div class="result-stat-l">YANLIŞ</div></div>
+      <div class="result-stat"><div class="result-stat-n">${Math.round(examCorrect/examTotal*100)}%</div><div class="result-stat-l">BAŞARI</div></div>
+    </div>
+    ${wrongCnt > 0 ? `<button class="form-btn danger" style="max-width:300px;margin-bottom:10px;" onclick="startErrorMode()">🔥 ${wrongCnt} Yanlışı Tekrar Et</button>` : ''}
+    <button class="form-btn primary" style="max-width:300px;" onclick="showPage('sinav')">🔄 Yeni Sınav</button>
+    <button class="form-btn secondary" style="max-width:300px;margin-top:8px;" onclick="showPage('home')">🏠 Ana Sayfa</button>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// HATA HAVUZU
+// ═══════════════════════════════════════════════════════════
+function renderHataHavuzu() {
+  setTopBar('Hata Havuzu', 'Yanlış yaptığın kartlar', false);
+  var ca = document.getElementById('content-area');
+  var pool = Object.values(wrongPool);
+  if (pool.length === 0) {
+    ca.innerHTML = `<div class="empty-state"><div class="empty-icon">🎯</div><div class="empty-text">Hata havuzu boş!<br>Harika iş çıkarıyorsun.</div></div>`;
+    return;
+  }
+  pool.sort((a,b) => b.count - a.count);
+  var html = `<div style="margin-bottom:14px;">
+    <button class="form-btn primary" style="margin-top:0;margin-bottom:10px;" onclick="startErrorMode()">🔥 10 Kartlık Hata Tekrarı Başlat</button>
+    <div style="font-size:12px;color:var(--text3);text-align:center;font-family:'JetBrains Mono',monospace;">${pool.length} kart · En fazla hata yapılanlar önce</div>
+  </div>`;
+  pool.forEach(w => {
+    if (!w.card) return;
+    var tag = (TOPICS[w.card.topic]?.label || 'Genel');
+    html += `<div class="mini-card">
+      <div class="mini-card-q">${w.card.q}</div>
+      <div class="mini-card-meta">
+        <span>${TOPICS[w.card.topic]?.icon||'📚'} ${tag}</span>
+        <span style="color:var(--red);">❌ ${w.count}x hata</span>
+        <button onclick="confirmRemoveWrong('${w.id}')" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;margin-left:auto;">🗑</button>
+      </div>
+    </div>`;
+  });
+  ca.innerHTML = html;
+}
+
+function confirmRemoveWrong(id) {
+  openModal(`
+    <div class="modal-title">Kartı Kaldır</div>
+    <div class="modal-sub">Bu kartı hata havuzundan çıkarmak istediğine emin misin?</div>
+    <div class="modal-actions">
+      <button class="form-btn danger" style="margin-top:0;" onclick="doRemoveWrong('${id}')">Evet, Kaldır</button>
+      <button class="form-btn secondary" style="margin-top:0;" onclick="closeModal()">İptal</button>
+    </div>`);
+}
+async function doRemoveWrong(id) {
+  await removeFromWrongPool(id);
+  closeModal();
+  renderHataHavuzu();
+  showToast('Kart hata havuzundan kaldırıldı', 'success');
+}
+
+// ═══════════════════════════════════════════════════════════
+// İSTATİSTİK
+// ═══════════════════════════════════════════════════════════
+function renderIstatistik() {
+  setTopBar('İstatistik', 'Konu bazlı başarı', false);
+  var ca = document.getElementById('content-area');
+  var totalCorrect = Object.values(statsMap).reduce((s,v)=>s+v.correct,0);
+  var totalWrong = Object.values(statsMap).reduce((s,v)=>s+v.wrong,0);
+  var totalAnswered = totalCorrect + totalWrong;
+  var rate = totalAnswered > 0 ? Math.round(totalCorrect/totalAnswered*100) : 0;
+  
+  var html = `<div class="stat-grid">
+    <div class="stat-card"><div class="stat-number">${allCards.length}</div><div class="stat-label">Toplam Kart</div></div>
+    <div class="stat-card"><div class="stat-number" style="color:var(--green)">${totalCorrect}</div><div class="stat-label">Doğru</div></div>
+    <div class="stat-card"><div class="stat-number" style="color:var(--red)">${totalWrong}</div><div class="stat-label">Yanlış</div></div>
+  </div>
+  <div class="stat-card" style="margin-bottom:16px;padding:16px 20px;display:flex;align-items:center;gap:16px;">
+    <div style="flex:1">
+      <div style="font-size:12px;color:var(--text3);margin-bottom:8px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:1px;">Genel Başarı</div>
+      <div class="progress-bar" style="height:10px;margin-bottom:6px;"><div class="progress-fill" style="width:${rate}%"></div></div>
+      <div style="font-size:12px;color:var(--text2);">${totalAnswered} kart çalışıldı</div>
+    </div>
+    <div style="font-family:'Fraunces',serif;font-size:36px;font-weight:900;color:var(--accent);">${rate}%</div>
+  </div>
+  <div class="section-title">Konu Bazlı</div>`;
+  
+  Object.keys(TOPICS).forEach(t => {
+    var cards = allCards.filter(c => c.topic === t);
+    var ts = cards.map(c => statsMap[c.id]).filter(Boolean);
+    var tc = ts.reduce((a,v)=>a+v.correct,0);
+    var tw = ts.reduce((a,v)=>a+v.wrong,0);
+    var ta = tc+tw;
+    var tr = ta > 0 ? Math.round(tc/ta*100) : null;
+    var rateClass = tr === null ? '' : tr >= 70 ? '' : tr >= 40 ? 'mid' : 'low';
+    html += `<div class="topic-stat-item">
+      <div class="topic-stat-row">
+        <div class="topic-stat-name">${TOPICS[t].icon} ${TOPICS[t].label}</div>
+        <div class="topic-stat-rate ${rateClass}">${tr !== null ? tr+'%' : '—'}</div>
+      </div>
+      <div>
+        <div class="progress-bar" style="height:5px;"><div class="progress-fill" style="width:${tr||0}%;background:${tr===null?'var(--border)':tr>=70?'var(--green)':tr>=40?'var(--accent)':'var(--red)'}"></div></div>
+        <div style="font-size:10px;color:var(--text3);margin-top:5px;font-family:'JetBrains Mono',monospace;">${cards.length} kart · ${ta > 0 ? tc+'✅ '+tw+'❌' : 'Henüz çalışılmadı'}</div>
+      </div>
+    </div>`;
+  });
+  
+  if (totalAnswered > 0) {
+    html += `<button class="form-btn danger" style="margin-top:8px;" onclick="confirmResetStats()">🗑 İstatistikleri Sıfırla</button>`;
+  }
+  ca.innerHTML = html;
+}
+
+function confirmResetStats() {
+  openModal(`
+    <div class="modal-title">İstatistikleri Sıfırla</div>
+    <div class="modal-sub">Tüm çalışma geçmişin silinecek. Bu işlem geri alınamaz!</div>
+    <div class="modal-actions">
+      <button class="form-btn danger" style="margin-top:0;" onclick="doResetStats()">Evet, Sıfırla</button>
+      <button class="form-btn secondary" style="margin-top:0;" onclick="closeModal()">İptal</button>
+    </div>`);
+}
+async function doResetStats() {
+  await dbClear(STORES.STATS);
+  statsMap = {};
+  closeModal();
+  renderIstatistik();
+  showToast('İstatistikler sıfırlandı', 'success');
+}
+
+// ═══════════════════════════════════════════════════════════
+// KART EKLEME
+// ═══════════════════════════════════════════════════════════
+function renderEkle() {
+  setTopBar('Kart Ekle', 'Yeni bilgi kartı oluştur', true);
+  var topicOptions = Object.keys(TOPICS).map(k => `<option value="${k}">${TOPICS[k].icon} ${TOPICS[k].label}</option>`).join('');
+  document.getElementById('content-area').innerHTML = `
+    <div class="form-section">
+      <h3>Yeni Kart Oluştur</h3>
+      <p>Eklediğin kartlar tüm mödlarda karşına çıkar.</p>
+      <label class="form-label">Konu</label>
+      <select id="add-topic" class="form-input">${topicOptions}</select>
+      <label class="form-label">Soru</label>
+      <textarea id="add-q" class="form-input" placeholder="Soruyu buraya yazın..."></textarea>
+      <label class="form-label">Cevap</label>
+      <textarea id="add-a" class="form-input" placeholder="Cevap... (kalın yapmak için &lt;strong&gt;metin&lt;/strong&gt;)"></textarea>
+      <label class="form-label">İpucu (İsteğe Bağlı)</label>
+      <input type="text" id="add-tip" class="form-input" placeholder="Akılda kalıcı kısa not...">
+      <button class="form-btn primary" onclick="saveNewCard()">💾 Kartı Kaydet</button>
+    </div>
+    ${customCards.length > 0 ? `<div class="section-title">Eklediğin Kartlar (${customCards.length})</div>` + customCards.map(c => `
+      <div class="mini-card">
+        <div class="mini-card-q">${c.q}</div>
+        <div class="mini-card-meta">
+          <span>${TOPICS[c.topic]?.icon||''} ${TOPICS[c.topic]?.label||c.topic}</span>
+          <button onclick="confirmDeleteCard('${c.id}')" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;margin-left:auto;">🗑</button>
+        </div>
+      </div>`).join('') : ''}`;
+}
+
+async function saveNewCard() {
+  var topic = document.getElementById('add-topic').value;
+  var q = document.getElementById('add-q').value.trim();
+  var a = document.getElementById('add-a').value.trim();
+  var tip = document.getElementById('add-tip').value.trim();
+  if (!q || !a) { showToast('Soru ve Cevap alanları zorunlu!', 'error'); return; }
+  if (allCards.some(c => c.q.toLowerCase() === q.toLowerCase())) { showToast('Bu soru zaten var!', 'error'); return; }
+  var card = {id:'u_'+Date.now(), topic, q, a, tip};
+  customCards.push(card);
+  allCards = [...DEFAULT_CARDS, ...customCards];
+  await saveCard(card);
+  document.getElementById('add-q').value = '';
+  document.getElementById('add-a').value = '';
+  document.getElementById('add-tip').value = '';
+  showToast('Kart kaydedildi!', 'success');
+  renderEkle();
+}
+
+function confirmDeleteCard(id) {
+  openModal(`
+    <div class="modal-title">Kartı Sil</div>
+    <div class="modal-sub">Bu kartı kalıcı olarak silmek istediğine emin misin?</div>
+    <div class="modal-actions">
+      <button class="form-btn danger" style="margin-top:0;" onclick="doDeleteCard('${id}')">Evet, Sil</button>
+      <button class="form-btn secondary" style="margin-top:0;" onclick="closeModal()">İptal</button>
+    </div>`);
+}
+async function doDeleteCard(id) {
+  customCards = customCards.filter(c => c.id !== id);
+  allCards = [...DEFAULT_CARDS, ...customCards];
+  await dbDelete(STORES.CARDS, id);
+  closeModal();
+  renderEkle();
+  showToast('Kart silindi', 'success');
+}
+
+// ═══════════════════════════════════════════════════════════
+// AYARLAR & YEDEKLEME
+// ═══════════════════════════════════════════════════════════
+function renderAyarlar() {
+  setTopBar('Ayarlar', 'Yedekleme & Tercihler', false);
+  var ca = document.getElementById('content-area');
+  ca.innerHTML = `
+    <div class="section-title">Veri Yönetimi</div>
+    <div class="settings-item" onclick="backupData()">
+      <div class="settings-icon">📤</div>
+      <div class="settings-info">
+        <div class="settings-title">JSON Yedeği Al</div>
+        <div class="settings-sub">Tüm verilerini dışa aktar (checksum korumalı)</div>
+      </div>
+      <div class="settings-arrow">›</div>
+    </div>
+    <div class="settings-item" onclick="showRestoreModal()">
+      <div class="settings-icon">📥</div>
+      <div class="settings-info">
+        <div class="settings-title">JSON Yedeği Yükle</div>
+        <div class="settings-sub">Yedekten geri yükle (merge algoritması)</div>
+      </div>
+      <div class="settings-arrow">›</div>
+    </div>
+    <div class="settings-item" onclick="showPage('ekle')">
+      <div class="settings-icon">➕</div>
+      <div class="settings-info">
+        <div class="settings-title">Kart Ekle</div>
+        <div class="settings-sub">Yeni bilgi kartı oluştur (${customCards.length} özel kart)</div>
+      </div>
+      <div class="settings-arrow">›</div>
+    </div>
+    <div class="section-title" style="margin-top:16px;">Uygulama</div>
+    <div class="settings-item" onclick="showAbout()">
+      <div class="settings-icon">ℹ️</div>
+      <div class="settings-info">
+        <div class="settings-title">Hakkında</div>
+        <div class="settings-sub">Versiyon 2.0 · ${allCards.length} kart</div>
+      </div>
+      <div class="settings-arrow">›</div>
+    </div>
+    <div class="settings-item" onclick="confirmClearAll()">
+      <div class="settings-icon">⚠️</div>
+      <div class="settings-info">
+        <div class="settings-title" style="color:var(--red)">Tüm Verileri Sil</div>
+        <div class="settings-sub">İstatistik, yanlış kartlar ve özel kartlar silinir</div>
+      </div>
+      <div class="settings-arrow">›</div>
+    </div>`;
+}
+
+async function backupData() {
+  var data = {
+    version:'2.0',
+    exportedAt: new Date().toISOString(),
+    customCards,
+    stats: Object.values(statsMap),
+    wrongPool: Object.values(wrongPool)
+  };
+  var jsonStr = JSON.stringify(data);
+  data.checksum = simpleHash(jsonStr);
+  var finalStr = JSON.stringify(data, null, 2);
+  var blob = new Blob([finalStr], {type:'application/json'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  var d = new Date(); var dStr = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+  a.href = url; a.download = `kpss_yedek_${dStr}.json`; a.click();
+  URL.revokeObjectURL(url);
+  showToast('Yedek alındı!', 'success');
+}
+
+function showRestoreModal() {
+  openModal(`
+    <div class="modal-title">📥 Yedeği Geri Yükle</div>
+    <div class="modal-sub">JSON yedek dosyasını seç. Mevcut verilerle merge edilecek, veri kaybı olmayacak.</div>
+    <input type="file" id="restore-file" accept=".json" style="display:none" onchange="handleRestoreFile(this)">
+    <div class="modal-actions">
+      <button class="form-btn primary" style="margin-top:0;" onclick="document.getElementById('restore-file').click()">📁 Dosya Seç</button>
+      <button class="form-btn secondary" style="margin-top:0;" onclick="closeModal()">İptal</button>
+    </div>`);
+}
+
+function handleRestoreFile(input) {
+  var file = input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = async function(e) {
+    try {
+      var data = JSON.parse(e.target.result);
+      var {checksum, ...dataWithoutChecksum} = data;
+      var expectedHash = simpleHash(JSON.stringify(dataWithoutChecksum));
+      if (checksum && checksum !== expectedHash) {
+        showToast('⚠️ Checksum hatası! Dosya bozuk olabilir.', 'error');
+        closeModal();
+        return;
+      }
+      await mergeRestore(data);
+      showToast('Yedek başarıyla yüklendi!', 'success');
+      closeModal();
+    } catch(err) {
+      showToast('Dosya okunamadı!', 'error');
+      closeModal();
+    }
+  };
+  reader.readAsText(file);
+}
+
+async function mergeRestore(data) {
+  // Custom cards merge (yeni kartları ekle, varları güncelle)
+  if (data.customCards) {
+    for (var c of data.customCards) {
+      if (!customCards.find(cc => cc.id === c.id)) {
+        customCards.push(c);
+        await dbPut(STORES.CARDS, c);
+      }
+    }
+  }
+  // Stats merge (her ikisini topla)
+  if (data.stats) {
+    for (var s of data.stats) {
+      if (!statsMap[s.id]) statsMap[s.id] = {id:s.id, correct:0, wrong:0};
+      statsMap[s.id].correct = Math.max(statsMap[s.id].correct, s.correct||0);
+      statsMap[s.id].wrong = Math.max(statsMap[s.id].wrong, s.wrong||0);
+      await dbPut(STORES.STATS, statsMap[s.id]);
+    }
+  }
+  // Wrong pool merge
+  if (data.wrongPool) {
+    for (var w of data.wrongPool) {
+      if (!wrongPool[w.id]) {
+        wrongPool[w.id] = w;
+        await dbPut(STORES.WRONG, w);
+      }
+    }
+  }
+  allCards = [...DEFAULT_CARDS, ...customCards];
+  updateHataBadge();
+}
+
+function confirmClearAll() {
+  openModal(`
+    <div class="modal-title" style="color:var(--red)">⚠️ Tüm Verileri Sil</div>
+    <div class="modal-sub">İstatistiklerin, yanlış kartların ve özel kartların tamamı silinecek. Bu işlem geri alınamaz!</div>
+    <div class="modal-actions">
+      <button class="form-btn danger" style="margin-top:0;" onclick="doClearAll()">Evet, Hepsini Sil</button>
+      <button class="form-btn secondary" style="margin-top:0;" onclick="closeModal()">İptal</button>
+    </div>`);
+}
+async function doClearAll() {
+  await Promise.all([dbClear(STORES.CARDS), dbClear(STORES.STATS), dbClear(STORES.WRONG)]);
+  customCards = []; statsMap = {}; wrongPool = {};
+  allCards = [...DEFAULT_CARDS];
+  closeModal();
+  updateHataBadge();
+  showToast('Tüm veriler silindi', 'success');
+  renderAyarlar();
+}
+
+function showAbout() {
+  openModal(`
+    <div class="modal-title">KPSS Bilgi Kartları</div>
+    <div class="modal-sub" style="line-height:1.7;">
+      Versiyon 2.0<br>
+      <strong>${DEFAULT_CARDS.length}</strong> varsayılan kart<br>
+      <strong>${customCards.length}</strong> özel kart<br>
+      <strong>${Object.keys(wrongPool).length}</strong> hata havuzunda<br><br>
+      IndexedDB tabanlı offline depolama<br>
+      JSON yedek — checksum korumalı<br>
+      Merge algoritması — veri kaybı yok
+    </div>
+    <button class="form-btn secondary" style="margin-top:0;" onclick="closeModal()">Kapat</button>`);
+}
+
+// ═══════════════════════════════════════════════════════════
+// SWIPE (TINDER KAYDIRMA)
+// ═══════════════════════════════════════════════════════════
+function initSwipe(cardId, mode) {
+  var cardEl = document.getElementById(cardId);
+  if (!cardEl) return;
+  var startX=0, currentX=0, startY=0, startTime=0, isDragging=false;
+
+  cardEl.addEventListener('touchstart', e => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    startTime = Date.now();
+    isDragging = true;
+    cardEl.style.transition = 'none';
+  }, {passive:true});
+
+  cardEl.addEventListener('touchmove', e => {
+    if (!isDragging) return;
+    var touchX = e.touches[0].clientX;
+    var touchY = e.touches[0].clientY;
+    var diffX = touchX - startX;
+    var diffY = Math.abs(touchY - startY);
+    if (diffY > Math.abs(diffX) && Math.abs(diffX) < 20) {
+      isDragging = false; cardEl.style.transform = ''; return;
+    }
+    currentX = diffX;
+    var rotate = currentX * 0.04;
+    cardEl.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+    if (mode === 'exam') {
+      var ov = document.getElementById('swipe-overlay');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'swipe-overlay'; ov.className = 'swipe-overlay';
+        cardEl.querySelector('.flip-card-inner').appendChild(ov);
+      }
+      ov.style.opacity = Math.min(Math.abs(currentX) / 90, 0.9);
+      if (currentX < 0) {
+        ov.style.backgroundColor = 'rgba(34,208,122,0.85)';
+        ov.innerHTML = '<span style="font-size:40px;font-weight:800;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.4);">✅ DOĞRU</span>';
+      } else {
+        ov.style.backgroundColor = 'rgba(255,71,87,0.85)';
+        ov.innerHTML = '<span style="font-size:40px;font-weight:800;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.4);">❌ YANLIŞ</span>';
+      }
+    }
+  }, {passive:true});
+
+  cardEl.addEventListener('touchend', e => {
+    if (!isDragging) return;
+    isDragging = false;
+    var duration = Date.now() - startTime;
+    if (Math.abs(currentX) < 15 && duration < 300) {
+      cardEl.style.transform = '';
+      var ov = document.getElementById('swipe-overlay');
+      if (ov) ov.style.opacity = 0;
+      cardEl.classList.toggle('flipped');
+      currentX = 0; return;
+    }
+    if (mode === 'exam') {
+      if (currentX < -80) {
+        cardEl.style.transition = 'all 0.3s ease-out';
+        cardEl.style.transform = `translateX(-130vw) rotate(-15deg)`;
+        setTimeout(() => examAnswer(true), 280);
+      } else if (currentX > 80) {
+        cardEl.style.transition = 'all 0.3s ease-out';
+        cardEl.style.transform = `translateX(130vw) rotate(15deg)`;
+        setTimeout(() => examAnswer(false), 280);
+      } else {
+        cardEl.style.transition = 'transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275)';
+        cardEl.style.transform = '';
+        var ov2 = document.getElementById('swipe-overlay');
+        if (ov2) ov2.style.opacity = 0;
+      }
+    } else if (mode === 'topic') {
+      if (currentX < -80) {
+        cardEl.style.transition = 'all 0.3s ease-out';
+        cardEl.style.transform = `translateX(-130vw) rotate(-12deg)`;
+        setTimeout(() => { topicIndex = Math.min(topicIndex+1, topicQueue.length-1); renderTopicRun(); }, 250);
+      } else if (currentX > 80) {
+        cardEl.style.transition = 'all 0.3s ease-out';
+        cardEl.style.transform = `translateX(130vw) rotate(12deg)`;
+        setTimeout(() => { topicIndex = Math.max(topicIndex-1, 0); renderTopicRun(); }, 250);
+      } else {
+        cardEl.style.transition = 'transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275)';
+        cardEl.style.transform = '';
+      }
+    }
+    currentX = 0;
+  });
+
+  // Mouse events for desktop
+  var mouseDown = false;
+  cardEl.addEventListener('mousedown', e => {
+    startX = e.clientX; startY = e.clientY; startTime = Date.now();
+    mouseDown = true; isDragging = true; currentX = 0;
+    cardEl.style.transition = 'none';
+  });
+  document.addEventListener('mousemove', e => {
+    if (!mouseDown || !isDragging) return;
+    currentX = e.clientX - startX;
+    var diffY = Math.abs(e.clientY - startY);
+    if (diffY > Math.abs(currentX) + 20) { mouseDown = false; isDragging = false; cardEl.style.transform=''; return; }
+    cardEl.style.transform = `translateX(${currentX}px) rotate(${currentX*0.04}deg)`;
+    if (mode === 'exam') {
+      var ov = document.getElementById('swipe-overlay');
+      if (ov) { ov.style.opacity = Math.min(Math.abs(currentX)/90,0.9); ov.style.backgroundColor = currentX<0?'rgba(34,208,122,0.85)':'rgba(255,71,87,0.85)'; ov.innerHTML = currentX<0?'<span style="font-size:40px;font-weight:800;color:#fff;">✅ DOĞRU</span>':'<span style="font-size:40px;font-weight:800;color:#fff;">❌ YANLIŞ</span>'; }
+    }
+  });
+  document.addEventListener('mouseup', e => {
+    if (!mouseDown) return;
+    mouseDown = false;
+    if (!isDragging) return;
+    isDragging = false;
+    var duration = Date.now() - startTime;
+    if (Math.abs(currentX) < 10 && duration < 250) {
+      cardEl.style.transform=''; cardEl.classList.toggle('flipped'); currentX=0; return;
+    }
+    if (mode === 'exam') {
+      if (currentX < -80) { cardEl.style.transition='all 0.3s ease-out'; cardEl.style.transform='translateX(-130vw) rotate(-15deg)'; setTimeout(()=>examAnswer(true),280); }
+      else if (currentX > 80) { cardEl.style.transition='all 0.3s ease-out'; cardEl.style.transform='translateX(130vw) rotate(15deg)'; setTimeout(()=>examAnswer(false),280); }
+      else { cardEl.style.transition='transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275)'; cardEl.style.transform=''; var ov2=document.getElementById('swipe-overlay'); if(ov2) ov2.style.opacity=0; }
+    } else if (mode === 'topic') {
+      if (currentX < -80) { cardEl.style.transition='all 0.3s ease-out'; cardEl.style.transform='translateX(-130vw) rotate(-12deg)'; setTimeout(()=>{topicIndex=Math.min(topicIndex+1,topicQueue.length-1);renderTopicRun();},250); }
+      else if (currentX > 80) { cardEl.style.transition='all 0.3s ease-out'; cardEl.style.transform='translateX(130vw) rotate(12deg)'; setTimeout(()=>{topicIndex=Math.max(topicIndex-1,0);renderTopicRun();},250); }
+      else { cardEl.style.transition='transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275)'; cardEl.style.transform=''; }
+    }
+    currentX = 0;
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// BAŞLATICI
+// ═══════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', async function() {
+  await initDB();
+  await loadData();
+  showPage('home');
+});
+</script>
+</body>
+</html>
